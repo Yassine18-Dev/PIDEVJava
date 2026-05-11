@@ -29,6 +29,11 @@
 
             <Region VBox.vgrow="ALWAYS"/>
 
+            <Button text="Déconnexion"
+                    onAction="#logout"
+                    maxWidth="1.7976931348623157E308"
+                    styleClass="btn btn-danger"/>
+
             <Label text="v1.0 ArenaMind" styleClass="sidebar-footnote"/>
          </children>
          <padding>
@@ -119,7 +124,14 @@
                   <!-- LISTE USERS -->
                   <VBox spacing="10" HBox.hgrow="ALWAYS" styleClass="panel panel-main">
                      <children>
-                        <Label text="Roster" styleClass="section-title"/>
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                           <children>
+                              <Label text="Roster" styleClass="section-title"/>
+                              <Region HBox.hgrow="ALWAYS"/>
+                              <Label text="Double clic sur un utilisateur pour consulter"
+                                     style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;"/>
+                           </children>
+                        </HBox>
 
                         <ListView fx:id="listUsers"
                                   VBox.vgrow="ALWAYS"
@@ -157,6 +169,15 @@
                                text="-"
                                styleClass="field-value"/>
 
+                        <Separator styleClass="soft-separator"/>
+
+                        <Label text="Actions rapides"
+                               style="-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+                        <Label text="Pour modifier ou supprimer un utilisateur, faites un double clic sur son profil dans la liste."
+                               wrapText="true"
+                               style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;"/>
+
                         <Region VBox.vgrow="ALWAYS"/>
 
                         <Button text="Ajouter"
@@ -164,18 +185,8 @@
                                 maxWidth="1.7976931348623157E308"
                                 styleClass="btn btn-success"/>
 
-                        <Button text="Modifier"
-                                onAction="#ouvrirModification"
-                                maxWidth="1.7976931348623157E308"
-                                styleClass="btn btn-primary"/>
-
-                        <Button text="Consulter"
-                                onAction="#ouvrirConsultation"
-                                maxWidth="1.7976931348623157E308"
-                                styleClass="btn btn-accent"/>
-
-                        <Button text="Supprimer"
-                                onAction="#supprimerUser"
+                        <Button text="Déconnexion"
+                                onAction="#logout"
                                 maxWidth="1.7976931348623157E308"
                                 styleClass="btn btn-danger"/>
                      </children>

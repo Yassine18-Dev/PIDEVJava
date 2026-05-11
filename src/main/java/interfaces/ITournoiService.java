@@ -6,11 +6,13 @@ import java.sql.SQLException;
 import java.util.List;
 
 public interface ITournoiService {
-    void ajouter(Tournoi t) throws SQLException;
-    void modifier(Tournoi t) throws SQLException;
-    void supprimer(int id) throws SQLException;
-    List<Tournoi> afficher() throws SQLException;
+    void ajouterTournoi(Tournoi tournoi) throws SQLException;
 
-    List<Tournoi> rechercherParNom(String nom) throws SQLException;
-    List<Tournoi> trierParNom() throws SQLException;
+    void modifierTournoi(Tournoi tournoi) throws SQLException;
+
+    void supprimerTournoi(int id) throws SQLException;
+
+    List<Tournoi> afficherTournois() throws SQLException;
+
+    Tournoi getTournoiById(int id) throws SQLException;
 }

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="controllers.MatchController"
+           prefWidth="1100" prefHeight="700"
+           stylesheets="@novos.css">
+
+    <BorderPane prefWidth="1100" prefHeight="700">
+
+        <left>
+            <VBox spacing="26" prefWidth="235" styleClass="sidebar" style="-fx-padding:30;">
+                <Label text="ArenaMind" styleClass="logo"/>
+                <Label text="ESPORT CONTROL HUB" styleClass="small-text"/>
+
+                <Button text="⌂  Home" prefWidth="175" styleClass="nav-btn" onAction="#goToPlayerHome"/>
+                <Button text="🎮  Matchs" prefWidth="175" styleClass="nav-active"/>
+                <Button text="🏆  Tournois" prefWidth="175" styleClass="nav-btn" onAction="#goToTournoi"/>
+
+
+                <Region VBox.vgrow="ALWAYS"/>
+                <Label text="v1.0 ArenaMind" styleClass="small-text"/>
+            </VBox>
+        </left>
+
+        <center>
+            <VBox spacing="24" style="-fx-padding:30;">
+
+                <HBox alignment="CENTER_LEFT" spacing="15">
+                    <VBox>
+                        <Label text="Gestion des Matchs" styleClass="title"/>
+                        <Label text="Créer, modifier et supprimer les matchs" styleClass="subtitle"/>
+                    </VBox>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <TextField fx:id="tfRecherche" promptText="🔍  Rechercher par équipe..." prefWidth="260"/>
+                    <Button text="Rechercher" styleClass="btn-secondary" onAction="#rechercherMatch"/>
+                    <Button text="Actualiser" styleClass="btn-primary" onAction="#actualiserListe"/>
+                    <Button text="🤖 Prédire"
+                            styleClass="btn-primary"
+                            onAction="#predireMatch"/>
+                </HBox>
+
+                <HBox spacing="20">
+
+                    <!-- TOTAL MATCHS -->
+                    <HBox spacing="18" alignment="CENTER_LEFT" prefWidth="280" styleClass="card">
+                        <Label text="🎮" prefWidth="54" prefHeight="54" styleClass="stat-icon"/>
+                        <VBox spacing="4">
+                            <Label text="TOTAL MATCHS" styleClass="stat-label"/>
+                            <Label fx:id="lblTotalMatchs" text="0" styleClass="stat-number"/>
+                            <Label fx:id="lblTotalInfo" text="Matchs enregistrés" styleClass="small-text"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- ACTIFS -->
+                    <HBox spacing="18" alignment="CENTER_LEFT" prefWidth="280" styleClass="card">
+                        <Label text="⚡" prefWidth="54" prefHeight="54" styleClass="stat-icon"/>
+                        <VBox spacing="4">
+                            <Label text="ACTIFS" styleClass="stat-label"/>
+                            <Label fx:id="lblMatchsActifs" text="0" styleClass="stat-number"/>
+                            <Label fx:id="lblActifsInfo" text="Matchs en cours" styleClass="small-text"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- TERMINÉS -->
+                    <HBox spacing="18" alignment="CENTER_LEFT" prefWidth="280" styleClass="card">
+                        <Label text="✓" prefWidth="54" prefHeight="54" styleClass="stat-icon"/>
+                        <VBox spacing="4">
+                            <Label text="TERMINÉS" styleClass="stat-label"/>
+                            <Label fx:id="lblMatchsTermines" text="0" styleClass="stat-number"/>
+                            <Label fx:id="lblTerminesInfo" text="0% du total" styleClass="small-text"/>
+                        </VBox>
+                    </HBox>
+
+                </HBox>
+                <HBox spacing="20" VBox.vgrow="ALWAYS">
+
+                    <VBox spacing="14" prefWidth="680" styleClass="card-dark">
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+                            <Label text="☷" prefWidth="34" prefHeight="34" styleClass="section-icon"/>
+                            <VBox>
+                                <Label text="Liste des matchs" styleClass="section-title"/>
+                                <Label text="Survolez une ligne pour modifier ou supprimer" styleClass="small-text"/>
+                            </VBox>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="Matchs" styleClass="badge-ended"/>
+                        </HBox>
+
+                        <HBox spacing="20" style="-fx-padding: 0 14 0 54;">
+                            <Label text="ÉQUIPE 1" prefWidth="140" styleClass="row-header"/>
+                            <Label text="ÉQUIPE 2" prefWidth="140" styleClass="row-header"/>
+                            <Label text="DATE" prefWidth="120" styleClass="row-header"/>
+                            <Label text="SCORE" prefWidth="100" styleClass="row-header"/>
+                            <Label text="ÉTAT" prefWidth="100" styleClass="row-header"/>
+                            <Label text="ACTIONS" prefWidth="100" styleClass="row-header"/>
+                        </HBox>
+
+                        <ListView fx:id="listMatchs" prefHeight="390" VBox.vgrow="ALWAYS" styleClass="pro-list"/>
+                    </VBox>
+
+                    <VBox spacing="16" prefWidth="320" styleClass="card-dark">
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+                            <Label text="☷" prefWidth="34" prefHeight="34" styleClass="section-icon"/>
+                            <Label text="Détails du match" styleClass="section-title"/>
+                        </HBox>
+
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="detail-line">
+                            <Label text="🎮" prefWidth="38" prefHeight="38" styleClass="detail-icon"/>
+                            <VBox>
+                                <Label text="Equipe 1" styleClass="stat-label"/>
+                                <Label fx:id="lblEquipe1" text="-" styleClass="label-info"/>
+                            </VBox>
+                        </HBox>
+
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="detail-line">
+                            <Label text="🎮" prefWidth="38" prefHeight="38" styleClass="detail-icon"/>
+                            <VBox>
+                                <Label text="Equipe 2" styleClass="stat-label"/>
+                                <Label fx:id="lblEquipe2" text="-" styleClass="label-info"/>
+                            </VBox>
+                        </HBox>
+
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="detail-line">
+                            <Label text="📅" prefWidth="38" prefHeight="38" styleClass="detail-icon"/>
+                            <VBox>
+                                <Label text="Date" styleClass="stat-label"/>
+                                <Label fx:id="lblDateMatch" text="-" styleClass="label-info"/>
+                            </VBox>
+                        </HBox>
+
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="detail-line">
+                            <Label text="🏁" prefWidth="38" prefHeight="38" styleClass="detail-icon"/>
+                            <VBox>
+                                <Label text="Score" styleClass="stat-label"/>
+                                <Label fx:id="lblScore" text="-" styleClass="label-info"/>
+                            </VBox>
+                            <VBox fx:id="predictionBox"
+                                  spacing="10"
+                                  visible="false"
+                                  managed="false"
+                                  styleClass="prediction-card">
+
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <Label text="🤖" prefWidth="36" prefHeight="36" styleClass="prediction-icon"/>
+                                    <VBox spacing="2">
+                                        <Label text="PRÉDICTION IA" styleClass="prediction-title"/>
+                                        <Label text="Analyse locale du match" styleClass="prediction-subtitle"/>
+                                    </VBox>
+                                </HBox>
+
+                                <Label fx:id="predictionWinner"
+                                       text="Gagnant probable : -"
+                                       wrapText="true"
+                                       styleClass="prediction-winner"/>
+
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </center>
+    </BorderPane>
+
+    <StackPane fx:id="modalOverlay"
+               visible="false"
+               managed="false"
+               pickOnBounds="true"
+               styleClass="modal-overlay">
+        <Region styleClass="modal-backdrop"/>
+        <StackPane fx:id="modalContent" styleClass="modal-content"/>
+    </StackPane>
+
+</StackPane>

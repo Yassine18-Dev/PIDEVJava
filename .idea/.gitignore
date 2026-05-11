@@ -2,6 +2,7 @@
 /shelf/
 /workspace.xml
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 # Editor-based HTTP Client requests
 /httpRequests/
@@ -11,3 +12,7 @@
 # Editor-based HTTP Client requests
 /httpRequests/
 >>>>>>> origin/feature/team-player
+=======
+# Editor-based HTTP Client requests
+/httpRequests/
+>>>>>>> origin/merge-player-into-shop

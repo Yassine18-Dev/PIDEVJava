@@ -43,7 +43,7 @@ public class ProductService implements IProductService {
     // ✅ UPDATE
     @Override
     public void update(Product p) {
-        String sql = "UPDATE product SET name=?, price=?, description=?, image=?, stock=?, sizes=? WHERE id=?";
+        String sql = "UPDATE product SET name=?, price=?, description=?, image=?, stock=?, type=?, sizes=? WHERE id=?";
 
         try {
             PreparedStatement ps = cnx.prepareStatement(sql);
@@ -52,14 +52,15 @@ public class ProductService implements IProductService {
             ps.setString(3, p.getDescription());
             ps.setString(4, p.getImage());
             ps.setInt(5, p.getStock());
+            ps.setString(6, p.getType());
 
             if (p instanceof Merch) {
-                ps.setString(6, ((Merch) p).getSizes());
+                ps.setString(7, ((Merch) p).getSizes());
             } else {
-                ps.setString(6, null);
+                ps.setString(7, null);
             }
 
-            ps.setInt(7, p.getId());
+            ps.setInt(8, p.getId());
 
             ps.executeUpdate();
             System.out.println("✅ Product updated!");
@@ -153,15 +154,15 @@ public class ProductService implements IProductService {
     // GET BY ID
     public Product getById(int id) {
         String sql = "SELECT * FROM product WHERE id = ?";
-        
+
         try {
             PreparedStatement ps = cnx.prepareStatement(sql);
             ps.setInt(1, id);
             ResultSet rs = ps.executeQuery();
-            
+
             if (rs.next()) {
                 String type = rs.getString("type");
-                
+
                 if ("merch".equals(type)) {
                     return new Merch(
                             rs.getInt("id"),
@@ -186,7 +187,7 @@ public class ProductService implements IProductService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
-        
+
         return null;
     }
 
@@ -194,7 +195,7 @@ public class ProductService implements IProductService {
     public void reduceStock(int productId, int quantity) {
         reduceStock(productId, quantity, null);
     }
-    
+
     public void reduceStock(int productId, int quantity, String size) {
         String sql = "UPDATE product SET stock = stock - ? WHERE id = ? AND stock >= ?";
 

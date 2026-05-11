@@ -1,209 +1,287 @@
 package services;
 
 import entities.Player;
-import interfaces.IPlayerService;
 import utils.Mydatabase;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import entities.User;
+public class PlayerService {
 
-public class PlayerService implements IPlayerService {
+    private final Connection cnx = Mydatabase.getInstance().getCnx();
 
-    private final Connection connection;
-
-    public PlayerService() {
-        connection = Mydatabase.getInstance().getConnection();
+    public Player getById(int id) throws SQLException {
+        try (PreparedStatement ps = cnx.prepareStatement("SELECT * FROM player WHERE id=?")) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return mapFull(rs);
+        }
+        return null;
     }
 
-    @Override
-    public void ajouter(Player player) throws SQLException {
-        String sql = "INSERT INTO player (username, email, password, game, rank, league_points, team_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
-
-        PreparedStatement ps = connection.prepareStatement(sql);
-        ps.setString(1, player.getUsername());
-        ps.setString(2, player.getEmail());
-        ps.setString(3, player.getPassword());
-        ps.setString(4, player.getGame());
-        ps.setString(5, player.getRank());
-        ps.setInt(6, player.getLeaguePoints());
-
-        if (player.getTeamId() <= 0) {
-            ps.setNull(7, Types.INTEGER);
-        } else {
-            ps.setInt(7, player.getTeamId());
+    public Player findFirst() throws SQLException {
+        try (Statement st = cnx.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM player ORDER BY id ASC LIMIT 1")) {
+            if (rs.next()) return mapFull(rs);
         }
-
-        ps.executeUpdate();
-        System.out.println("Player ajouté avec succès.");
+        return null;
     }
 
-    @Override
-    public void modifier(Player player) throws SQLException {
-        String sql = "UPDATE player SET username = ?, email = ?, password = ?, game = ?, rank = ?, league_points = ?, team_id = ? WHERE id = ?";
-
-        PreparedStatement ps = connection.prepareStatement(sql);
-        ps.setString(1, player.getUsername());
-        ps.setString(2, player.getEmail());
-        ps.setString(3, player.getPassword());
-        ps.setString(4, player.getGame());
-        ps.setString(5, player.getRank());
-        ps.setInt(6, player.getLeaguePoints());
-
-        if (player.getTeamId() <= 0) {
-            ps.setNull(7, Types.INTEGER);
-        } else {
-            ps.setInt(7, player.getTeamId());
+    public List<Player> findAll() throws SQLException {
+        List<Player> list = new ArrayList<>();
+        try (Statement st = cnx.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM player ORDER BY username")) {
+            while (rs.next()) list.add(mapFull(rs));
         }
-
-        ps.setInt(8, player.getId());
-
-        int rows = ps.executeUpdate();
-        if (rows > 0) {
-            System.out.println("Player modifié avec succès.");
-        } else {
-            System.out.println("Aucun player trouvé avec cet id.");
-        }
+        return list;
     }
 
-    @Override
-    public void supprimer(int id) throws SQLException {
-        String sql = "DELETE FROM player WHERE id = ?";
+    public List<Player> findByTeam(int teamId) throws SQLException {
+        List<Player> list = new ArrayList<>();
+        try (PreparedStatement ps = cnx.prepareStatement("SELECT * FROM player WHERE team_id=?")) {
+            ps.setInt(1, teamId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) list.add(mapFull(rs));
+        }
+        return list;
+    }
 
-        PreparedStatement ps = connection.prepareStatement(sql);
-        ps.setInt(1, id);
+    public List<Player> findFreePlayers(String game) throws SQLException {
+        List<Player> list = new ArrayList<>();
+        try (PreparedStatement ps = cnx.prepareStatement(
+                "SELECT * FROM player WHERE team_id IS NULL AND game=?")) {
+            ps.setString(1, game);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) list.add(mapFull(rs));
+        }
+        return list;
+    }
 
-        int rows = ps.executeUpdate();
-        if (rows > 0) {
-            System.out.println("Player supprimé avec succès.");
-        } else {
-            System.out.println("Aucun player trouvé avec cet id.");
+    public void updateProfile(Player p) throws SQLException {
+        String sql = "UPDATE player SET username=?, email=?, avatar=?, " +
+                "vision=?, shooting=?, reflex=?, teamplay=?, communication=? WHERE id=?";
+        try (PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setString(1, p.getUsername());
+            ps.setString(2, p.getEmail());
+            ps.setString(3, p.getAvatar());
+            ps.setInt(4,    p.getVision());
+            ps.setInt(5,    p.getShooting());
+            ps.setInt(6,    p.getReflex());
+            ps.setInt(7,    p.getTeamplay());
+            ps.setInt(8,    p.getCommunication());
+            ps.setInt(9,    p.getId());
+            ps.executeUpdate();
         }
     }
 
-    @Override
-    public List<Player> recuperer() throws SQLException {
-        String sql = "SELECT * FROM player";
-        Statement st = connection.createStatement();
-        ResultSet rs = st.executeQuery(sql);
+    public void updateProfileSafe(Player p) throws SQLException {
+        String sql = "UPDATE player SET username=?, avatar=?, " +
+                "vision=?, shooting=?, reflex=?, teamplay=?, communication=? WHERE id=?";
+        try (PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setString(1, p.getUsername());
+            ps.setString(2, p.getAvatar());
+            ps.setInt(3,    p.getVision());
+            ps.setInt(4,    p.getShooting());
+            ps.setInt(5,    p.getReflex());
+            ps.setInt(6,    p.getTeamplay());
+            ps.setInt(7,    p.getCommunication());
+            ps.setInt(8,    p.getId());
+            ps.executeUpdate();
+        }
+    }
 
-        List<Player> players = new ArrayList<>();
+    public boolean isUsernameTaken(String username, int excludeId) throws SQLException {
+        try (PreparedStatement ps = cnx.prepareStatement(
+                "SELECT COUNT(*) FROM player WHERE username = ? AND id <> ?")) {
+            ps.setString(1, username);
+            ps.setInt(2,    excludeId);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() && rs.getInt(1) > 0;
+        }
+    }
 
-        while (rs.next()) {
-            Player p = new Player();
-            p.setId(rs.getInt("id"));
-            p.setUsername(rs.getString("username"));
-            p.setEmail(rs.getString("email"));
-            p.setPassword(rs.getString("password"));
-            p.setGame(rs.getString("game"));
-            p.setRank(rs.getString("rank"));
-            p.setLeaguePoints(rs.getInt("league_points"));
+    public void setTeam(int playerId, Integer teamId) throws SQLException {
+        try (PreparedStatement ps = cnx.prepareStatement("UPDATE player SET team_id=? WHERE id=?")) {
+            if (teamId == null || teamId <= 0) ps.setNull(1, Types.INTEGER);
+            else                                ps.setInt(1, teamId);
+            ps.setInt(2, playerId);
+            ps.executeUpdate();
+        }
+    }
 
-            int teamId = rs.getInt("team_id");
-            if (rs.wasNull()) {
-                p.setTeamId(-1);
-            } else {
-                p.setTeamId(teamId);
+    public void updateAvatar(int playerId, String avatarPath) throws SQLException {
+        try (PreparedStatement ps = cnx.prepareStatement("UPDATE player SET avatar=? WHERE id=?")) {
+            ps.setString(1, avatarPath);
+            ps.setInt(2, playerId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Met à jour le profil Discord du joueur. */
+    public void updateDiscordProfile(int playerId, String username, String tag,
+                                     String avatarUrl, String status, String serverInvite) throws SQLException {
+        String sql = "UPDATE player SET discord_username=?, discord_tag=?, " +
+                "discord_avatar_url=?, discord_status=?, discord_server_invite=? WHERE id=?";
+        try (PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setString(2, tag);
+            ps.setString(3, avatarUrl);
+            ps.setString(4, status);
+            ps.setString(5, serverInvite);
+            ps.setInt(6,    playerId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Met à jour la liste des champions favoris (CSV). */
+    public void updateFavoriteChampions(int playerId, String championsList) throws SQLException {
+        try (PreparedStatement ps = cnx.prepareStatement(
+                "UPDATE player SET favorite_champions=? WHERE id=?")) {
+            ps.setString(1, championsList);
+            ps.setInt(2,    playerId);
+            ps.executeUpdate();
+        }
+    }
+    public Player getByEmail(String email) throws SQLException {
+        String sql = "SELECT * FROM player WHERE email = ?";
+
+        try (PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setString(1, email);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return mapFull(rs);
             }
-
-            p.setRegisteredAt(rs.getTimestamp("registered_at"));
-            players.add(p);
         }
 
-        return players;
+        return null;
     }
+    public Player getByUserId(int userId) throws SQLException {
+        String sql = "SELECT * FROM player WHERE user_id = ?";
 
-    @Override
-    public Optional<Player> getPlayerById(int id) throws SQLException {
-        return recuperer().stream()
-                .filter(p -> p.getId() == id)
-                .findFirst();
-    }
+        try (PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setInt(1, userId);
 
-    @Override
-    public List<Player> searchByUsername(String search) throws SQLException {
-        return recuperer().stream()
-                .filter(p -> p.getUsername() != null && p.getUsername().toLowerCase().contains(search.toLowerCase()))
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<Player> sortByRankDesc() throws SQLException {
-        return recuperer().stream()
-                .sorted((p1, p2) -> compareRank(p2.getRank(), p1.getRank()))
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<Player> filterByGame(String game) throws SQLException {
-        return recuperer().stream()
-                .filter(p -> p.getGame() != null && p.getGame().equalsIgnoreCase(game))
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<Player> getFreeAgents() throws SQLException {
-        return recuperer().stream()
-                .filter(p -> p.getTeamId() == -1)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<Player> getTop3Players() throws SQLException {
-        return recuperer().stream()
-                .sorted((p1, p2) -> compareRank(p2.getRank(), p1.getRank()))
-                .limit(3)
-                .collect(Collectors.toList());
-    }
-
-    private int compareRank(String rank1, String rank2) {
-        List<String> rankOrder = Arrays.asList(
-                "Unranked",
-                "Iron",
-                "Bronze",
-                "Silver",
-                "Gold",
-                "Platinum",
-                "Diamond",
-                "Master",
-                "Grandmaster",
-                "Challenger",
-                "Immortal"
-        );
-
-        String normalizedRank1 = normalizeRank(rank1);
-        String normalizedRank2 = normalizeRank(rank2);
-
-        int idx1 = rankOrder.indexOf(normalizedRank1);
-        int idx2 = rankOrder.indexOf(normalizedRank2);
-
-        if (idx1 == -1) idx1 = 0;
-        if (idx2 == -1) idx2 = 0;
-
-        return Integer.compare(idx1, idx2);
-    }
-
-    private String normalizeRank(String rank) {
-        if (rank == null || rank.trim().isEmpty()) {
-            return "Unranked";
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapFull(rs);
+                }
+            }
         }
 
-        String value = rank.trim();
+        return null;
+    }
 
-        if (value.startsWith("Iron")) return "Iron";
-        if (value.startsWith("Bronze")) return "Bronze";
-        if (value.startsWith("Silver")) return "Silver";
-        if (value.startsWith("Gold")) return "Gold";
-        if (value.startsWith("Platinum")) return "Platinum";
-        if (value.startsWith("Diamond")) return "Diamond";
-        if (value.startsWith("Master")) return "Master";
-        if (value.startsWith("Grandmaster")) return "Grandmaster";
-        if (value.startsWith("Challenger")) return "Challenger";
-        if (value.startsWith("Immortal")) return "Immortal";
+    public Player getOrCreateByUser(User user) throws SQLException {
+        Player player = getByUserId(user.getId());
 
-        return "Unranked";
+        if (player != null) {
+            return player;
+        }
+
+        player = getByEmail(user.getEmail());
+
+        if (player != null) {
+            linkPlayerToUser(player.getId(), user.getId());
+            return getByUserId(user.getId());
+        }
+
+        return createFromUser(user);
+    }
+
+    public void linkPlayerToUser(int playerId, int userId) throws SQLException {
+        String sql = "UPDATE player SET user_id=? WHERE id=?";
+
+        try (PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, playerId);
+            ps.executeUpdate();
+        }
+    }
+
+    public Player createFromUser(User user) throws SQLException {
+        String sql = """
+            INSERT INTO player(
+                user_id, username, email, password, game, rank,
+                league_points, team_id, registered_at, avatar,
+                vision, shooting, reflex, teamplay, communication,
+                winrate, kda, mvp_count, email_verified, discord_status
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+        try (PreparedStatement ps = cnx.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, user.getId());
+            ps.setString(2, user.getUsername());
+            ps.setString(3, user.getEmail());
+            ps.setString(4, user.getPassword());
+            ps.setString(5, user.getFavoriteGame() == null || user.getFavoriteGame().isBlank() ? "Valorant" : user.getFavoriteGame());
+            ps.setString(6, "Bronze");
+            ps.setInt(7, 0);
+            ps.setString(8, null);
+            ps.setInt(9, 50);
+            ps.setInt(10, 50);
+            ps.setInt(11, 50);
+            ps.setInt(12, 50);
+            ps.setInt(13, 50);
+            ps.setDouble(14, 0.0);
+            ps.setDouble(15, 0.0);
+            ps.setInt(16, 0);
+            ps.setBoolean(17, true);
+            ps.setString(18, "OFFLINE");
+
+            ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return getById(keys.getInt(1));
+                }
+            }
+        }
+
+        return getByUserId(user.getId());
+    }
+
+    private Player mapFull(ResultSet rs) throws SQLException {
+        Player p = new Player();
+        p.setId(rs.getInt("id"));
+        p.setUsername(rs.getString("username"));
+        p.setEmail(rs.getString("email"));
+        p.setPassword(rs.getString("password"));
+        p.setGame(rs.getString("game"));
+        p.setRank(rs.getString("rank"));
+        p.setLeaguePoints(rs.getInt("league_points"));
+        int teamId = rs.getInt("team_id");
+        p.setTeamId(rs.wasNull() ? 0 : teamId);
+        p.setRegisteredAt(rs.getTimestamp("registered_at"));
+        p.setAvatar(rs.getString("avatar"));
+        p.setVision(rs.getInt("vision"));
+        p.setShooting(rs.getInt("shooting"));
+        p.setReflex(rs.getInt("reflex"));
+        p.setTeamplay(rs.getInt("teamplay"));
+        p.setCommunication(rs.getInt("communication"));
+        p.setWinrate(rs.getDouble("winrate"));
+        p.setKda(rs.getDouble("kda"));
+        p.setMvpCount(rs.getInt("mvp_count"));
+
+        p.setPendingEmail(rs.getString("pending_email"));
+        p.setEmailConfirmationToken(rs.getString("email_confirmation_token"));
+        p.setEmailTokenExpires(rs.getTimestamp("email_token_expires"));
+        p.setEmailVerified(rs.getBoolean("email_verified"));
+
+        // Discord
+        p.setDiscordUsername(rs.getString("discord_username"));
+        p.setDiscordTag(rs.getString("discord_tag"));
+        p.setDiscordAvatarUrl(rs.getString("discord_avatar_url"));
+        String status = rs.getString("discord_status");
+        p.setDiscordStatus(status != null ? status : "OFFLINE");
+        p.setDiscordServerInvite(rs.getString("discord_server_invite"));
+
+        // Favoris
+        p.setFavoriteChampions(rs.getString("favorite_champions"));
+
+        return p;
     }
 }

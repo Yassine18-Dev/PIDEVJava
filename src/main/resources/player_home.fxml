@@ -42,12 +42,13 @@
                                   -fx-font-size: 14px;"/>
 
                     <HBox spacing="10">
-                        <Button text="🏆 Join tournaments"
+                        <Button text="Tournaments"
                                 style="-fx-background-color: linear-gradient(to right,#7c3aed,#06b6d4);
-                                       -fx-text-fill: white;
-                                       -fx-font-weight: bold;
-                                       -fx-background-radius: 12;
-                                       -fx-padding: 10 18;"/>
+                   -fx-text-fill: white;
+                   -fx-font-weight: bold;
+                   -fx-background-radius: 12;
+                   -fx-padding: 10 18;"
+                                onAction="#goToTournaments"/>
 
                         <Button text="🎮 Explore games"
                                 style="-fx-background-color: #25143d;
@@ -144,11 +145,13 @@
                            style="-fx-text-fill: #93c5fd;
                                   -fx-font-size: 14px;"/>
 
-                    <Button text="View details"
+                    <Button text="My Profile"
+                            onAction="#goToPlayerProfile"
                             style="-fx-background-color: #3b1d75;
                                    -fx-text-fill: white;
                                    -fx-font-weight: bold;
                                    -fx-background-radius: 10;"/>
+
                 </VBox>
             </HBox>
 
@@ -157,9 +160,12 @@
                          -fx-padding: 16;">
                 <Button text="🎮 Games" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
                 <Button text="🏆 Tournaments" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
-                <Button text="🧩 Teams" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🧩 Teams"
+                        onAction="#openTeams"
+                        style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
                 <Button text="📰 News" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
-                <Button text="🛒 Shop" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🛒 Shop" onAction="#goToShop"
+                        style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
                 <Button text="💬 Support" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
             </HBox>
 

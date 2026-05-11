@@ -25,7 +25,13 @@ public class UserService implements IUserService {
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, user.getEmail());
-            ps.setString(2, "[\"ROLE_USER\"]");
+
+            if ("ADMIN".equalsIgnoreCase(user.getRoleType())) {
+                ps.setString(2, "[\"ROLE_ADMIN\"]");
+            } else {
+                ps.setString(2, "[\"ROLE_USER\"]");
+            }
+
             ps.setString(3, hashIfNeeded(user.getPassword()));
             ps.setString(4, user.getUsername());
             ps.setString(5, user.getRoleType());
@@ -39,17 +45,24 @@ public class UserService implements IUserService {
 
     @Override
     public void modifier(User user) throws SQLException {
-        String req = "UPDATE user SET email=?, password=?, username=?, role_type=?, status=?, bio=?, favorite_game=? WHERE id=?";
+        String req = "UPDATE user SET email=?, roles=?, password=?, username=?, role_type=?, status=?, bio=?, favorite_game=? WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, user.getEmail());
-            ps.setString(2, hashIfNeeded(user.getPassword()));
-            ps.setString(3, user.getUsername());
-            ps.setString(4, user.getRoleType());
-            ps.setString(5, user.getStatus());
-            ps.setString(6, user.getBio());
-            ps.setString(7, user.getFavoriteGame());
-            ps.setInt(8, user.getId());
+
+            if ("ADMIN".equalsIgnoreCase(user.getRoleType())) {
+                ps.setString(2, "[\"ROLE_ADMIN\"]");
+            } else {
+                ps.setString(2, "[\"ROLE_USER\"]");
+            }
+
+            ps.setString(3, hashIfNeeded(user.getPassword()));
+            ps.setString(4, user.getUsername());
+            ps.setString(5, user.getRoleType());
+            ps.setString(6, user.getStatus());
+            ps.setString(7, user.getBio());
+            ps.setString(8, user.getFavoriteGame());
+            ps.setInt(9, user.getId());
             ps.executeUpdate();
         }
     }
@@ -143,6 +156,15 @@ public class UserService implements IUserService {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
+                    String status = rs.getString("status");
+                    boolean blocked = rs.getBoolean("blocked");
+
+                    if (blocked ||
+                            "BANNED".equalsIgnoreCase(status) ||
+                            "SUSPENDED".equalsIgnoreCase(status)) {
+                        return null;
+                    }
+
                     String dbPassword = rs.getString("password");
                     String hashedInput = PasswordUtils.hashPassword(password);
 
@@ -218,6 +240,60 @@ public class UserService implements IUserService {
             ps.setString(1, hashIfNeeded(newPassword));
             ps.setString(2, email);
             ps.executeUpdate();
+        }
+    }
+
+    // =========================================================
+    // STATUS BACKEND : ACTIVE / BANNED / SUSPENDED
+    // =========================================================
+
+    public void banUser(int userId) throws SQLException {
+        String req = "UPDATE user SET status='BANNED', blocked=TRUE WHERE id=?";
+
+        try (PreparedStatement ps = cnx.prepareStatement(req)) {
+            ps.setInt(1, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void suspendUser(int userId) throws SQLException {
+        String req = "UPDATE user SET status='SUSPENDED', blocked=TRUE WHERE id=?";
+
+        try (PreparedStatement ps = cnx.prepareStatement(req)) {
+            ps.setInt(1, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void activateUserAccount(int userId) throws SQLException {
+        String req = "UPDATE user SET status='ACTIVE', blocked=FALSE, failed_attempts=0, lock_level=0, locked_until=NULL WHERE id=?";
+
+        try (PreparedStatement ps = cnx.prepareStatement(req)) {
+            ps.setInt(1, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void updateUserBanStatus(int userId, String status, boolean blocked) throws SQLException {
+        String req = "UPDATE user SET status=?, blocked=? WHERE id=?";
+
+        try (PreparedStatement ps = cnx.prepareStatement(req)) {
+            ps.setString(1, status);
+            ps.setBoolean(2, blocked);
+            ps.setInt(3, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public boolean isUserBlocked(int userId) throws SQLException {
+        String req = "SELECT blocked FROM user WHERE id=?";
+
+        try (PreparedStatement ps = cnx.prepareStatement(req)) {
+            ps.setInt(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean("blocked");
+            }
         }
     }
 

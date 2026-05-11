@@ -12,6 +12,7 @@ public class MailService {
     private static final String SMTP_PORT = "2525";
 
     // Identifiants Mailtrap
+    // Conseil : après la soutenance, mets ces valeurs dans Environment Variables.
     private static final String USERNAME = "04c56976900bf5";
     private static final String PASSWORD = "8dab195bc5ea96";
 
@@ -98,7 +99,45 @@ public class MailService {
                         "Votre compte est actuellement bloqué temporairement.\n\n" +
                         "Vous pouvez réessayer après : " + lockedUntil + "\n\n" +
                         "Si ce n'était pas vous, contactez le support.\n\n" +
-                        "Support : support@arenamind.com"
+                        "Support : support@arenamind.com\n\n" +
+                        "ArenaMind Security Team"
+        );
+    }
+
+    public void sendAdminBanNotification(String to, String username) {
+        sendMail(
+                to,
+                "Compte banni - ArenaMind",
+                "Bonjour " + username + ",\n\n" +
+                        "Nous vous informons que votre compte ArenaMind a été banni par l'administrateur.\n\n" +
+                        "Vous ne pouvez plus accéder à votre espace utilisateur.\n\n" +
+                        "Si vous pensez qu'il s'agit d'une erreur, veuillez contacter le support pour vérifier votre compte.\n\n" +
+                        "Support : support@arenamind.com\n\n" +
+                        "ArenaMind Security Team"
+        );
+    }
+
+    public void sendAdminSuspendNotification(String to, String username) {
+        sendMail(
+                to,
+                "Compte suspendu - ArenaMind",
+                "Bonjour " + username + ",\n\n" +
+                        "Votre compte ArenaMind a été suspendu temporairement par l'administrateur.\n\n" +
+                        "Vous ne pouvez pas vous connecter jusqu'à réactivation de votre compte.\n\n" +
+                        "Pour plus d'informations, veuillez contacter le support.\n\n" +
+                        "Support : support@arenamind.com\n\n" +
+                        "ArenaMind Security Team"
+        );
+    }
+
+    public void sendAdminActivationNotification(String to, String username) {
+        sendMail(
+                to,
+                "Compte réactivé - ArenaMind",
+                "Bonjour " + username + ",\n\n" +
+                        "Votre compte ArenaMind a été réactivé par l'administrateur.\n\n" +
+                        "Vous pouvez maintenant vous connecter à votre espace utilisateur.\n\n" +
+                        "ArenaMind Security Team"
         );
     }
 
@@ -125,7 +164,30 @@ public class MailService {
                 "Bonjour,\n\n" +
                         "Votre code de réinitialisation est : " + code + "\n\n" +
                         "Ce code expire dans 10 minutes.\n\n" +
+                        "Si vous n'avez pas demandé cette réinitialisation, ignorez ce message.\n\n" +
                         "ArenaMind Security Team"
+        );
+    }
+    public void sendReminder(String to,
+                             String username,
+                             String eventName,
+                             String date,
+                             String heure) {
+
+        sendMail(
+                to,
+                "Rappel - " + eventName,
+                "Bonjour " + username + ",\n\n" +
+
+                        "Ceci est un rappel concernant votre événement.\n\n" +
+
+                        "Événement : " + eventName + "\n" +
+                        "Date : " + date + "\n" +
+                        "Heure : " + heure + "\n\n" +
+
+                        "Merci de ne pas oublier votre rendez-vous.\n\n" +
+
+                        "ArenaMind Team"
         );
     }
 
@@ -135,7 +197,8 @@ public class MailService {
                 "Bienvenue sur ArenaMind",
                 "Bonjour " + username + ",\n\n" +
                         "Votre compte a été créé avec succès.\n\n" +
-                        "Bienvenue dans ArenaMind."
+                        "Bienvenue dans ArenaMind.\n\n" +
+                        "ArenaMind Team"
         );
     }
 }
