@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ team.name }} — ArenaMind{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>👥 {{ team.name }}</h1>
+    <div class="header-actions">
+        <a href="{{ path('team_list') }}" class="btn btn-secondary">← RETOUR</a>
+        {% if currentPlayer and team.isCaptain(currentPlayer.id) %}
+            <a href="{{ path('team_edit', {id: team.id}) }}" class="btn btn-secondary">✏ MODIFIER</a>
+            <a href="{{ path('my_team') }}" class="btn btn-primary">⭐ GÉRER</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+        <span class="badge badge-game">🎮 {{ team.game|upper }}</span>
+        <span class="badge badge-rank">👥 {{ team.currentPlayers }}/{{ team.maxPlayers }} joueurs</span>
+        <span class="badge badge-rank">💪 Power {{ team.powerScore }}</span>
+        {% if team.isFull %}
+            <span class="badge" style="background:rgba(237,66,69,0.2);color:var(--red)">COMPLET</span>
+        {% else %}
+            <span class="badge" style="background:rgba(59,165,93,0.2);color:var(--green)">OUVERT</span>
+        {% endif %}
+    </div>
+
+    {% if canApply %}
+        <form method="post" action="{{ path('team_request_send', {teamId: team.id}) }}">
+            <button type="submit" class="btn btn-primary">✉ DEMANDER À REJOINDRE</button>
+        </form>
+    {% elseif hasPendingRequest %}
+        <p class="muted">⏳ Tu as déjà une demande en attente.</p>
+    {% endif %}
+</div>
+
+<div class="card" style="margin-top:20px">
+    <h3 class="card-title">👥 Roster ({{ team.players|length }})</h3>
+    {% if team.players|length == 0 %}
+        <p class="muted">Aucun joueur dans cette équipe.</p>
+    {% else %}
+        <div class="teams-grid">
+            {% for p in team.players %}
+                <div class="team-card">
+                    <h4>
+                        {{ p.username }}
+                        {% if team.isCaptain(p.id) %}<span class="badge badge-captain">⭐ CAPTAIN</span>{% endif %}
+                    </h4>
+                    <div class="team-card-meta">
+                        <span>🏆 {{ p.rank ?? 'Unranked' }}</span>
+                        <span>⚡ {{ p.leaguePoints }} LP</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

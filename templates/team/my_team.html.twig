@@ -1,0 +1,128 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon équipe — {{ team.name }}{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>
+        ⭐ {{ team.name }}
+        {% if isCaptain %}<span class="badge badge-captain">MODE CAPITAINE</span>{% endif %}
+    </h1>
+    <div class="header-actions">
+        <a href="{{ path('team_show', {id: team.id}) }}" class="btn btn-secondary">👁 VOIR PUBLIQUE</a>
+        {% if isCaptain %}
+            <a href="{{ path('team_edit', {id: team.id}) }}" class="btn btn-primary">✏ MODIFIER</a>
+        {% endif %}
+    </div>
+</div>
+
+{# === STATS ÉQUIPE === #}
+<div class="profile-grid">
+    <div class="card">
+        <h3 class="card-title">📊 STATS</h3>
+        <div class="rank-stats">
+            <div class="rank-stat">
+                <span class="rank-label">Joueurs</span>
+                <span class="rank-value">{{ team.currentPlayers }}/{{ team.maxPlayers }}</span>
+            </div>
+            <div class="rank-stat">
+                <span class="rank-label">Power</span>
+                <span class="rank-value">{{ team.powerScore }}</span>
+            </div>
+            <div class="rank-stat">
+                <span class="rank-label">Jeu</span>
+                <span class="rank-value" style="color:var(--cyan)">{{ team.game|upper }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">👥 ROSTER</h3>
+        {% for p in team.players %}
+            <div class="invitation-card" style="margin-bottom:8px">
+                <div>
+                    <strong>{{ p.username }}</strong>
+                    {% if team.isCaptain(p.id) %}<span class="badge badge-captain">⭐</span>{% endif %}
+                    <div class="muted">{{ p.rank }} • {{ p.leaguePoints }} LP</div>
+                </div>
+                {% if isCaptain and not team.isCaptain(p.id) %}
+                    <form method="post" action="{{ path('team_kick', {teamId: team.id, playerId: p.id}) }}"
+                          onsubmit="return confirm('Kick {{ p.username }} ?')">
+                        <button type="submit" class="btn btn-danger btn-small">🚪 KICK</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if isCaptain %}
+{# === GESTION CAPITAINE === #}
+<div style="margin-top:25px">
+    {# Demandes reçues #}
+    <div class="card">
+        <h3 class="card-title">📥 DEMANDES REÇUES ({{ pendingRequests|length }})</h3>
+        {% if pendingRequests|length == 0 %}
+            <p class="muted">Aucune demande en attente.</p>
+        {% else %}
+            {% for r in pendingRequests %}
+                <div class="invitation-card">
+                    <div>
+                        <strong>{{ r.player.username }}</strong>
+                        <span class="badge badge-rank">{{ r.player.rank }}</span>
+                        <span class="badge badge-game">{{ r.player.leaguePoints }} LP</span>
+                        <div class="muted">{{ r.message }}</div>
+                    </div>
+                    <div style="display:flex;gap:8px">
+                        <form method="post" action="{{ path('team_request_accept', {id: r.id}) }}">
+                            <button type="submit" class="btn btn-success btn-small">✅ ACCEPTER</button>
+                        </form>
+                        <form method="post" action="{{ path('team_request_refuse', {id: r.id}) }}">
+                            <button type="submit" class="btn btn-danger btn-small">❌ REFUSER</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {# Invitations envoyées #}
+    <div class="card" style="margin-top:15px">
+        <h3 class="card-title">📤 INVITATIONS ENVOYÉES ({{ pendingInvitations|length }})</h3>
+        {% if pendingInvitations|length == 0 %}
+            <p class="muted">Aucune invitation en attente.</p>
+        {% else %}
+            {% for inv in pendingInvitations %}
+                <div class="invitation-card">
+                    <div>
+                        <strong>{{ inv.player.username }}</strong>
+                        <span class="badge badge-rank">{{ inv.player.rank }}</span>
+                        <div class="muted">Envoyée il y a {{ (date('now').diff(inv.sentAt)).days }} jour(s)</div>
+                    </div>
+                    <span class="invitation-status status-pending">⏳ PENDING</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {# Joueurs libres à inviter #}
+    {% if not team.isFull and freePlayers|length > 0 %}
+    <div class="card" style="margin-top:15px">
+        <h3 class="card-title">🔍 JOUEURS LIBRES ({{ team.game|upper }})</h3>
+        {% for fp in freePlayers %}
+            <div class="invitation-card">
+                <div>
+                    <strong>{{ fp.username }}</strong>
+                    <span class="badge badge-rank">{{ fp.rank }}</span>
+                    <span class="badge badge-game">{{ fp.leaguePoints }} LP</span>
+                </div>
+                <form method="post" action="{{ path('team_invite_player', {teamId: team.id, playerId: fp.id}) }}">
+                    <input type="hidden" name="message" value="Rejoins {{ team.name }} !">
+                    <button type="submit" class="btn btn-primary btn-small">✉ INVITER</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

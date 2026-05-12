@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+{% block title %}Champions favoris{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>{{ game == 'lol' ? '🏆 Mes Champions' : '🎯 Mes Agents' }}</h1>
+    <a href="{{ path('profile') }}" class="btn btn-secondary">← RETOUR</a>
+</div>
+
+<div class="card">
+    <h3 class="card-title">SÉLECTIONNE TES 3 MAINS</h3>
+    <p class="card-subtitle">Maximum 3 favoris</p>
+
+    <div style="margin-bottom:16px">
+        <input type="text" id="search" placeholder="🔍 Rechercher..." 
+               style="width:300px;padding:10px;background:var(--bg-elem);border:none;border-radius:8px;color:white">
+        <select id="roleFilter" style="padding:10px;background:var(--bg-elem);border:none;border-radius:8px;color:white;margin-left:10px">
+            {% for role in roles %}
+                <option value="{{ role }}">{{ role }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div id="counter" style="margin-bottom:14px;color:var(--cyan);font-weight:700">
+        Sélectionnés : <span id="count">{{ favorites|length }}</span>/3
+    </div>
+
+    <div class="teams-grid" id="charactersGrid">
+        {% for ch in characters %}
+            <div class="team-card character-tile {{ ch.name in favorites ? 'selected' : '' }}"
+                 data-name="{{ ch.name }}"
+                 data-role="{{ ch.role }}"
+                 onclick="toggleFav(this)">
+                <img src="{{ ch.imageUrl }}" alt="{{ ch.name }}" style="width:80px;height:80px;border-radius:8px;display:block;margin:0 auto 8px">
+                <div style="text-align:center">
+                    <strong>{{ ch.name }}</strong>
+                    <div class="muted" style="font-size:11px">{{ ch.role }}</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-top:20px;text-align:center">
+        <button onclick="saveFavs()" class="btn btn-primary">💾 SAUVEGARDER</button>
+    </div>
+</div>
+
+<style>
+.character-tile.selected { border: 3px solid var(--yellow); }
+</style>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const initialFavs = {{ favorites|json_encode|raw }};
+let selected = [...initialFavs];
+
+function updateCount() {
+    document.getElementById('count').textContent = selected.length;
+}
+
+function toggleFav(el) {
+    const name = el.dataset.name;
+    if (selected.includes(name)) {
+        selected = selected.filter(n => n !== name);
+        el.classList.remove('selected');
+    } else {
+        if (selected.length >= 3) {
+            alert('Max 3 favoris');
+            return;
+        }
+        selected.push(name);
+        el.classList.add('selected');
+    }
+    updateCount();
+}
+
+function saveFavs() {
+    const formData = new FormData();
+    selected.forEach(n => formData.append('favorites[]', n));
+    fetch('{{ path('profile_champions_save') }}', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(d => {
+            alert('✅ Sauvegardé ! ' + d.saved + ' favoris');
+            window.location.href = '{{ path('profile') }}';
+        });
+}
+
+// Filtres
+document.getElementById('search').addEventListener('input', filterChars);
+document.getElementById('roleFilter').addEventListener('change', filterChars);
+
+function filterChars() {
+    const search = document.getElementById('search').value.toLowerCase();
+    const role = document.getElementById('roleFilter').value;
+    document.querySelectorAll('.character-tile').forEach(el => {
+        const name = el.dataset.name.toLowerCase();
+        const r = el.dataset.role;
+        const matchSearch = !search || name.includes(search);
+        const matchRole = role === 'All' || r === role;
+        el.style.display = (matchSearch && matchRole) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

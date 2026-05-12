@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes invitations{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>📩 Mes invitations & demandes</h1>
+    <a href="{{ path('profile') }}" class="btn btn-secondary">← PROFIL</a>
+</div>
+
+{# === INVITATIONS REÇUES (capitaine → moi) === #}
+<div class="card">
+    <h3 class="card-title">📥 INVITATIONS REÇUES ({{ invitations|length }})</h3>
+    {% if invitations|length == 0 %}
+        <p class="muted">Aucune invitation pour le moment.</p>
+    {% else %}
+        {% for inv in invitations %}
+            <div class="invitation-card">
+                <div>
+                    <strong>{{ inv.team.name }}</strong>
+                    <span class="badge badge-game">{{ inv.team.game|upper }}</span>
+                    <span class="badge badge-rank">{{ inv.team.currentPlayers }}/{{ inv.team.maxPlayers }}</span>
+                    <div class="muted">{{ inv.message }}</div>
+                    <small class="muted">Reçue il y a {{ (date('now').diff(inv.sentAt)).days }} jour(s)</small>
+                </div>
+                {% if inv.isPending %}
+                    <div style="display:flex;gap:8px">
+                        <form method="post" action="{{ path('invitation_accept', {id: inv.id}) }}">
+                            <button type="submit" class="btn btn-success btn-small">✅ ACCEPTER</button>
+                        </form>
+                        <form method="post" action="{{ path('invitation_refuse', {id: inv.id}) }}">
+                            <button type="submit" class="btn btn-danger btn-small">❌ REFUSER</button>
+                        </form>
+                    </div>
+                {% elseif inv.isAccepted %}
+                    <span class="invitation-status status-accepted">✅ ACCEPTÉE</span>
+                {% else %}
+                    <span class="invitation-status status-refused">❌ REFUSÉE</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+{# === MES DEMANDES ENVOYÉES === #}
+<div class="card" style="margin-top:20px">
+    <h3 class="card-title">📤 MES DEMANDES ENVOYÉES ({{ myRequests|length }})</h3>
+    {% if myRequests|length == 0 %}
+        <p class="muted">Tu n'as envoyé aucune demande pour rejoindre une équipe.</p>
+    {% else %}
+        {% for r in myRequests %}
+            <div class="invitation-card">
+                <div>
+                    <strong>{{ r.team.name }}</strong>
+                    <span class="badge badge-game">{{ r.team.game|upper }}</span>
+                    <div class="muted">{{ r.message }}</div>
+                    <small class="muted">Envoyée il y a {{ (date('now').diff(r.sentAt)).days }} jour(s)</small>
+                </div>
+                {% if r.isPending %}
+                    <span class="invitation-status status-pending">⏳ PENDING</span>
+                {% elseif r.isAccepted %}
+                    <span class="invitation-status status-accepted">✅ ACCEPTÉE</span>
+                {% else %}
+                    <span class="invitation-status status-refused">❌ REFUSÉE</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

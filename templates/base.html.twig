@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ArenaMind{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ asset('css/arena.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        {% if app.session.get('user_id') %}
+            <aside class="sidebar">
+                <div class="sidebar-logo">🎮 ArenaMind</div>
+                <nav class="sidebar-nav">
+                    <a href="{{ path('profile') }}" class="sidebar-link {{ app.request.attributes.get('_route') == 'profile' ? 'active' : '' }}">
+                        🏠 Profil
+                    </a>
+                    <a href="{{ path('team_list') }}" class="sidebar-link {{ app.request.attributes.get('_route') starts with 'team' ? 'active' : '' }}">
+                        👥 Équipes
+                    </a>
+                    <a href="{{ path('invitations_list') }}" class="sidebar-link {{ app.request.attributes.get('_route') starts with 'invitation' ? 'active' : '' }}">
+                        📩 Invitations
+                    </a>
+                    {% if app.session.get('user_role') == 'CAPTAIN' %}
+                        <a href="{{ path('my_team') }}" class="sidebar-link">
+                            ⭐ Mon équipe
+                        </a>
+                    {% endif %}
+                </nav>
+                <div class="sidebar-user">
+                    <div class="user-name">{{ app.session.get('user_username') }}</div>
+                    <div class="user-role">{{ app.session.get('user_role') }}</div>
+                    <a href="{{ path('logout') }}" class="logout-link">🚪 Déconnexion</a>
+                </div>
+            </aside>
+        {% endif %}
+
+        <main class="main-content">
+            {% for label, messages in app.flashes(['success', 'error', 'info']) %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ label }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
+    </div>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

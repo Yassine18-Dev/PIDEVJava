@@ -1,0 +1,276 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profil — {{ player.username }}{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>👤 Mon Profil</h1>
+    <div class="header-actions">
+        <a href="{{ path('profile_edit') }}" class="btn btn-secondary">✏ Modifier</a>
+        {% if app.session.get('user_role') == 'CAPTAIN' or player.team %}
+            <a href="{{ path('my_team') }}" class="btn btn-primary">👥 Mon équipe</a>
+        {% else %}
+            <a href="{{ path('team_list') }}" class="btn btn-primary">🔍 Trouver une équipe</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="profile-grid">
+    {# === Card Identité === #}
+    <div class="card card-identity">
+        <div class="avatar-wrapper">
+            {% if player.avatar %}
+                <img src="{{ player.avatar }}" alt="Avatar" class="avatar-large">
+            {% else %}
+                <div class="avatar-placeholder">{{ player.username|first|upper }}</div>
+            {% endif %}
+            <button type="button" class="btn btn-small" onclick="generateRandomAvatar()">🎲 ALÉATOIRE</button>
+        </div>
+
+        <h2 class="player-name">{{ player.username }}</h2>
+        <p class="player-email">{{ player.email }}</p>
+
+        <div class="badges">
+            <span class="badge badge-game">{{ player.game|default('—')|upper }}</span>
+            <span class="badge badge-rank">{{ player.rank|default('UNRANKED')|upper }}</span>
+            {% if app.session.get('user_role') == 'CAPTAIN' %}
+                <span class="badge badge-captain">⭐ CAPTAIN</span>
+            {% endif %}
+        </div>
+
+        <div class="skill-score">
+            <div class="score-label">SKILL SCORE</div>
+            <div class="score-value">{{ player.skillScore }}</div>
+            {% if rankComparison and rankComparison.nb > 0 %}
+                <div class="score-pct" style="color: {{ rankComparison.color }}">
+                    {{ '%+.0f'|format(rankComparison.diffPercent) }}% {{ rankComparison.isAbove ? 'ABOVE' : 'BELOW' }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# === Card Spider Chart === #}
+    <div class="card card-spider">
+        <h3 class="card-title">📊 SPIDER CHART — Points forts</h3>
+        <p class="card-subtitle">5 dimensions de tes compétences</p>
+        <div class="spider-wrapper">
+            <canvas id="spiderChart" width="380" height="380"></canvas>
+        </div>
+    </div>
+
+    {# === Card VS Rank Average === #}
+    <div class="card card-rank">
+        <h3 class="card-title">🆚 VS RANK AVERAGE</h3>
+        {% if rankComparison and rankComparison.nb > 0 %}
+            <p class="card-subtitle">Toi vs moyenne {{ player.rank }}</p>
+            <div class="rank-stats">
+                <div class="rank-stat">
+                    <span class="rank-label">Toi</span>
+                    <span class="rank-value">{{ rankComparison.playerLp }} LP</span>
+                </div>
+                <div class="rank-stat">
+                    <span class="rank-label">Moyenne</span>
+                    <span class="rank-value">{{ '%.0f'|format(rankComparison.avgLp) }} LP</span>
+                </div>
+                <div class="rank-stat">
+                    <span class="rank-label">Joueurs</span>
+                    <span class="rank-value">{{ rankComparison.nb }}</span>
+                </div>
+            </div>
+            <div class="rank-bar">
+                <div class="rank-bar-fill" style="width: {{ rankComparison.isAbove ? '85' : '40' }}%; background: {{ rankComparison.color }}"></div>
+            </div>
+            <div class="rank-label-result" style="color: {{ rankComparison.color }}">
+                {{ rankComparison.label }}
+            </div>
+        {% else %}
+            <p class="card-subtitle">Pas assez de joueurs pour comparer.</p>
+        {% endif %}
+    </div>
+
+    {# === Card Discord === #}
+    <div class="card card-discord {{ player.hasDiscordConnected ? 'connected' : '' }}">
+        {% if player.hasDiscordConnected %}
+            <div class="discord-header">
+                <img src="{{ player.discordAvatarUrl }}" alt="Discord" class="discord-avatar">
+                <div class="discord-info">
+                    <div class="discord-username">{{ player.discordUsername }}</div>
+                    <div class="discord-tag">#{{ player.discordTag }}</div>
+                    <div class="discord-status status-{{ player.discordStatus|lower }}">
+                        ● {{ player.discordStatus }}
+                    </div>
+                </div>
+            </div>
+            {% if player.discordServerInvite %}
+                <a href="{{ player.discordServerInvite }}" target="_blank" class="btn btn-discord btn-block">
+                    🚀 REJOINDRE LE SERVEUR
+                </a>
+            {% endif %}
+            <button class="btn btn-secondary btn-block" onclick="document.getElementById('discord-modal').style.display='flex'">
+                ⚙ MODIFIER
+            </button>
+        {% else %}
+            <div class="discord-disconnected">
+                <div class="discord-icon">🎮</div>
+                <h3>Discord non connecté</h3>
+                <p>Connecte ton Discord pour rejoindre les serveurs gaming.</p>
+                <button class="btn btn-discord btn-block" onclick="document.getElementById('discord-modal').style.display='flex'">
+                    🔗 CONNECTER DISCORD
+                </button>
+            </div>
+        {% endif %}
+    </div>
+
+    {# === Card Équipe === #}
+    <div class="card card-team">
+        <h3 class="card-title">👥 ÉQUIPE</h3>
+        {% if team %}
+            <div class="team-info">
+                <h4>{{ team.name }}</h4>
+                <p>{{ team.currentPlayers }}/{{ team.maxPlayers }} joueurs • Power {{ team.powerScore }}</p>
+                <span class="badge badge-game">{{ team.game|upper }}</span>
+            </div>
+            <a href="{{ path('team_show', {id: team.id}) }}" class="btn btn-primary btn-block">
+                VOIR L'ÉQUIPE
+            </a>
+        {% else %}
+            <p class="muted">Tu n'es dans aucune équipe.</p>
+            <a href="{{ path('team_list') }}" class="btn btn-primary btn-block">
+                🔍 PARCOURIR LES ÉQUIPES
+            </a>
+        {% endif %}
+    </div>
+
+    {# === Card Champions favoris === #}
+    <div class="card card-champions">
+        <h3 class="card-title">
+            {{ player.game == 'lol' ? '🏆 CHAMPIONS FAVORIS' : '🎯 AGENTS FAVORIS' }}
+        </h3>
+        {% set favs = player.favoriteChampionsList %}
+        {% if favs|length > 0 %}
+            <div class="champions-list">
+                {% for fav in favs %}
+                    <div class="champ-tile">
+                        <div class="champ-name">{{ fav }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">Aucun favori sélectionné.</p>
+        {% endif %}
+        <a href="{{ path('profile_champions') }}" class="btn btn-secondary btn-block">
+            🎯 SÉLECTIONNER MES FAVORIS
+        </a>
+    </div>
+
+    {# === Card Invitations === #}
+    {% if pendingInvitations > 0 %}
+    <div class="card card-notifications">
+        <h3 class="card-title">📩 INVITATIONS EN ATTENTE</h3>
+        <p>Tu as <strong>{{ pendingInvitations }}</strong> invitation(s) à traiter.</p>
+        <a href="{{ path('invitations_list') }}" class="btn btn-primary btn-block">
+            VOIR MES INVITATIONS
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{# === MODAL DISCORD === #}
+<div id="discord-modal" class="modal-backdrop" style="display:none">
+    <div class="modal">
+        <h2>🎮 Connecter Discord</h2>
+        <form method="post" action="{{ path('profile_discord') }}">
+            <div class="form-group">
+                <label>Username Discord</label>
+                <input type="text" name="discord_username" required minlength="2" maxlength="32"
+                       value="{{ player.discordUsername }}">
+            </div>
+            <div class="form-group">
+                <label>Tag (4 chiffres)</label>
+                <input type="text" name="discord_tag" pattern="\d{1,5}" maxlength="5"
+                       value="{{ player.discordTag|default('0000') }}">
+            </div>
+            <div class="form-group">
+                <label>Statut</label>
+                <select name="discord_status">
+                    <option value="ONLINE" {{ player.discordStatus == 'ONLINE' ? 'selected' : '' }}>🟢 ONLINE</option>
+                    <option value="IDLE" {{ player.discordStatus == 'IDLE' ? 'selected' : '' }}>🟡 IDLE</option>
+                    <option value="DND" {{ player.discordStatus == 'DND' ? 'selected' : '' }}>🔴 DND</option>
+                    <option value="OFFLINE" {{ player.discordStatus == 'OFFLINE' ? 'selected' : '' }}>⚫ OFFLINE</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Lien d'invitation serveur (optionnel)</label>
+                <input type="url" name="discord_server_invite" placeholder="https://discord.gg/..."
+                       value="{{ player.discordServerInvite }}">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary"
+                        onclick="document.getElementById('discord-modal').style.display='none'">
+                    ANNULER
+                </button>
+                <button type="submit" class="btn btn-discord">💾 SAUVEGARDER</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// === SPIDER CHART (Chart.js) ===
+const stats = {{ statsJson|raw }};
+const ctx = document.getElementById('spiderChart').getContext('2d');
+
+const chartData = {
+    labels: ['Vision', 'Communication', 'Teamplay', 'Réflexes', 'Tir'],
+    datasets: [{
+        label: 'Stats',
+        data: [stats.vision, stats.communication, stats.teamplay, stats.reflex, stats.shooting],
+        backgroundColor: 'rgba(31, 179, 210, 0.25)',
+        borderColor: '#1fb3d2',
+        borderWidth: 3,
+        pointBackgroundColor: function(context) {
+            const val = context.raw;
+            return val > 80 ? '#f1c40f' : '#1fb3d2';
+        },
+        pointRadius: 6,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+    }]
+};
+
+new Chart(ctx, {
+    type: 'radar',
+    data: chartData,
+    options: {
+        responsive: true,
+        scales: {
+            r: {
+                min: 0, max: 100,
+                ticks: { stepSize: 20, color: '#b9c4d0', backdropColor: 'transparent' },
+                grid: { color: 'rgba(185, 196, 208, 0.2)' },
+                angleLines: { color: 'rgba(185, 196, 208, 0.3)' },
+                pointLabels: {
+                    color: '#1fb3d2',
+                    font: { size: 13, weight: 'bold' }
+                }
+            }
+        },
+        plugins: { legend: { display: false } }
+    }
+});
+
+// === RANDOM AVATAR ===
+function generateRandomAvatar() {
+    fetch('{{ path('profile_random_avatar') }}', { method: 'POST' })
+        .then(r => r.json())
+        .then(d => {
+            if (d.avatar) {
+                document.querySelector('.avatar-large')?.setAttribute('src', d.avatar);
+                location.reload();
+            }
+        });
+}
+</script>
+{% endblock %}

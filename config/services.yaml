@@ -1,0 +1,16 @@
+# config/services.yaml
+parameters:
+
+services:
+    # Auto-injection des services
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Tous les services dans src/
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
