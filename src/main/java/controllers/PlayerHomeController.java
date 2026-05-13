@@ -243,6 +243,29 @@ public class PlayerHomeController {
     }
 
     @FXML
+    public void goToPosts() {
+        try {
+            User user = SessionManager.getUser();
+            if (user == null) {
+                showError("Veuillez vous connecter pour accéder au blog");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/AfficherPosts.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = (Stage) lblCurrentUser.getScene().getWindow();
+            stage.setScene(new Scene(root, 1280, 800));
+            stage.setTitle("Blog - ArenaMind");
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Erreur lors du chargement du blog : " + e.getMessage());
+        }
+    }
+
+    @FXML
     public void logout() {
         try {
             SessionManager.logout();

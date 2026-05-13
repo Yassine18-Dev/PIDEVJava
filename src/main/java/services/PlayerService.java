@@ -7,6 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import entities.User;
+
 public class PlayerService {
 
     private final Connection cnx;

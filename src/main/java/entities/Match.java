@@ -10,6 +10,7 @@ public class Match {
     private int tournoiId;
     private int team1Id;
     private int team2Id;
+    private String etat = "A_VENIR";
 
     public Match() {
     }
@@ -63,7 +64,6 @@ public class Match {
     public void setId(int id) {
         this.id = id;
     }
-
 
     public String getEquipe1() {
         return equipe1;
@@ -136,15 +136,6 @@ public class Match {
         this.team2Id = team2Id;
     }
 
-    @Override
-    public String toString() {
-        return equipe1 + " VS " + equipe2
-                + "\nDate : " + getDateHeureMatch()
-                + " | Score : " + score
-                + " | Tournoi ID : " + tournoiId;
-    }
-    private String etat = "A_VENIR";
-
     public String getEtat() {
         return etat;
     }
@@ -152,6 +143,15 @@ public class Match {
     public void setEtat(String etat) {
         this.etat = etat;
     }
+
+    @Override
+    public String toString() {
+        return equipe1 + " VS " + equipe2
+                + "\nDate : " + getDateHeureMatch()
+                + " | Score : " + score
+                + " | Tournoi ID : " + tournoiId;
+    }
+
     public java.time.LocalDateTime getDateTimeMatch() {
         try {
             if (dateMatch == null || dateMatch.isBlank() || heureMatch == null || heureMatch.isBlank()) {

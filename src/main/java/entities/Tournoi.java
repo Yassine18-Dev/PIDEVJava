@@ -11,7 +11,6 @@ public class Tournoi {
     private String dateDebut;
     private String dateFin;
     private BigDecimal prixInscription = BigDecimal.ZERO;
-
     private int maxParticipants = 10;
     private int currentParticipants = 0;
     private BigDecimal discountPrice;
@@ -119,14 +118,6 @@ public class Tournoi {
         return prixInscription.setScale(2, RoundingMode.HALF_UP);
     }
 
-    @Override
-    public String toString() {
-        return nom
-                + "\nLieu : " + lieu
-                + "\nDu " + dateDebut + " au " + dateFin
-                + "\nPrix : " + getPrixFinal() + " €"
-                + "\nParticipants : " + currentParticipants + "/" + maxParticipants;
-    }
     public String getStatut() {
         try {
             java.time.LocalDate today = java.time.LocalDate.now();
@@ -140,5 +131,14 @@ public class Tournoi {
         } catch (Exception e) {
             return "EN_COURS";
         }
+    }
+
+    @Override
+    public String toString() {
+        return nom
+                + "\nLieu : " + lieu
+                + "\nDu " + dateDebut + " au " + dateFin
+                + "\nPrix : " + getPrixFinal() + " €"
+                + "\nParticipants : " + currentParticipants + "/" + maxParticipants;
     }
 }
