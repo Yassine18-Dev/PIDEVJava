@@ -1,0 +1,3 @@
+<?php
+namespace App\Service;use App\Entity\GameMatch;
+class PredictionService{public function predire(GameMatch $match):array{ $t1=$match->getTeam1();$t2=$match->getTeam2();if(!$t1||!$t2){return ['message'=>'Impossible de prédire : équipes non trouvées.'];}$s1=$t1->getPowerScore();$s2=$t2->getPowerScore();$total=$s1+$s2;$c1=$total===0?50:intdiv($s1*100,$total);$c2=100-$c1;$winner=$c1>$c2?$t1->getName():($c2>$c1?$t2->getName():'Match équilibré');return ['team1'=>$t1->getName(),'team2'=>$t2->getName(),'score1'=>$s1,'score2'=>$s2,'chance1'=>$c1,'chance2'=>$c2,'winner'=>$winner,'message'=>'PRÉDICTION IA LOCALE'];}}

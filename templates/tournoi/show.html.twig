@@ -1,0 +1,162 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails tournoi{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Détails du tournoi</h1>
+        <p class="page-subtitle">Inscrire une équipe et payer via Stripe</p>
+    </div>
+
+    <a href="{{ path('tournoi_index') }}" class="btn btn-dark">← Retour</a>
+</div>
+
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">🏆</div>
+            <h2>{{ tournoi.nom }}</h2>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">📍</div>
+            <div>
+                <div class="detail-label">Lieu</div>
+                <div class="detail-value">{{ tournoi.lieu }}</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">📅</div>
+            <div>
+                <div class="detail-label">Date début</div>
+                <div class="detail-value">{{ tournoi.dateDebut }}</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">✅</div>
+            <div>
+                <div class="detail-label">Date fin</div>
+                <div class="detail-value">{{ tournoi.dateFin }}</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">💳</div>
+            <div>
+                <div class="detail-label">Prix</div>
+                <div class="detail-value">
+                    {{ tournoi.prixFinal|number_format(2, '.', ' ') }} €
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">👥</div>
+            <div>
+                <div class="detail-label">Participants</div>
+                <div class="detail-value">
+                    {{ tournoi.currentParticipants }}/{{ tournoi.maxParticipants }}
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">📌</div>
+            <div>
+                <div class="detail-label">Statut</div>
+                <div class="detail-value">{{ tournoi.statut }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">👥</div>
+            <h2>Inscrire une team</h2>
+        </div>
+
+        {% if tournoi.full %}
+            <div class="detail-card">
+                <div class="detail-icon">⚠️</div>
+                <div>
+                    <div class="detail-label">Tournoi complet</div>
+                    <div class="detail-value">Aucune nouvelle inscription possible.</div>
+                </div>
+            </div>
+        {% else %}
+            <div class="detail-card">
+                <div class="detail-icon">👥</div>
+                <div style="width:100%;">
+                    <div class="detail-label">Team à inscrire</div>
+
+                    <select id="teamSelect" class="form-control team-select">
+                        <option value="">Choisir une team</option>
+                        {% for team in teams|default([]) %}
+                            <option value="{{ team.id }}">
+                                {{ team.name }}{% if team.game %} ({{ team.game }}){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="payerInscription()" class="btn btn-primary" style="width:100%; margin-top:20px;">
+                💳 Inscrire une team & Payer
+            </button>
+        {% endif %}
+    </section>
+</div>
+
+<section class="panel" style="margin-top:35px;">
+    <div class="panel-title">
+        <div class="panel-icon">☷</div>
+        <h2>Teams inscrites</h2>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Team</th>
+                <th>Tournoi</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Montant</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for inscription in tournoi.teamInscriptions %}
+                <tr>
+                    <td>{{ inscription.team.name }}</td>
+                    <td>{{ tournoi.nom }}</td>
+                    <td>{{ inscription.dateInscription }}</td>
+                    <td>{{ inscription.statut }}</td>
+                    <td>{{ inscription.montant|number_format(2, '.', ' ') }} €</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">Aucune team inscrite.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+function payerInscription() {
+    const teamId = document.getElementById('teamSelect').value;
+
+    if (!teamId) {
+        alert('Veuillez choisir une team.');
+        return;
+    }
+
+    window.location.href = '/payment/tournoi/{{ tournoi.id }}/' + teamId;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscriptions{% endblock %}
+
+{% block body %}
+
+<h1>Inscriptions</h1>
+
+<div class="card">
+    <h2>Teams inscrites aux tournois</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Team</th>
+            <th>Tournoi</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Montant</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for i in teamInscriptions %}
+            <tr>
+                <td>{{ i.team }}</td>
+
+                <td>{{ i.tournoi }}</td>
+
+                <td>
+                    {{ i.dateInscription }}
+                </td>
+
+                <td>{{ i.statut }}</td>
+
+                <td>
+                    {{ i.montant }} €
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">
+                    Aucune inscription team.
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

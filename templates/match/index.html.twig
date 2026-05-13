@@ -1,0 +1,142 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Matchs{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Gestion des Matchs</h1>
+        <p class="page-subtitle">Créer, modifier et supprimer les matchs</p>
+    </div>
+
+    <div class="actions-bar">
+        <input class="search-input" placeholder="🔍 Rechercher par équipe...">
+        <a class="btn btn-dark" href="#">Rechercher</a>
+        <a class="btn btn-primary" href="#">Actualiser</a>
+        <a class="btn btn-primary" href="{{ path('match_new') }}">+ Ajouter</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">🎮</div>
+        <div>
+            <div class="stat-label">Total matchs</div>
+            <div class="stat-number">{{ matchs|length }}</div>
+            <div class="stat-desc">Matchs enregistrés</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div>
+            <div class="stat-label">Actifs</div>
+            <div class="stat-number">{{ matchs|length }}</div>
+            <div class="stat-desc">Matchs en cours</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">✓</div>
+        <div>
+            <div class="stat-label">Terminés</div>
+            <div class="stat-number">0</div>
+            <div class="stat-desc">0% du total</div>
+        </div>
+    </div>
+</div>
+
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">☷</div>
+            <div>
+                <h2>Liste des matchs</h2>
+                <p class="page-subtitle">Survolez une ligne pour modifier ou supprimer</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Équipe 1</th>
+                    <th>Équipe 2</th>
+                    <th>Date</th>
+                    <th>Score</th>
+                    <th>État</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr>
+                    <td colspan="6">
+                        <span class="row-icon">+</span>
+                        <a href="{{ path('match_new') }}" class="btn btn-primary btn-small">Ajouter un match</a>
+                    </td>
+                </tr>
+
+                {% for match in matchs %}
+                    <tr>
+                        <td><span class="row-icon">🎮</span>{{ match.team1.nom|default('Equipe 1') }}</td>
+                        <td>{{ match.team2.nom|default('Equipe 2') }}</td>
+                        <td>{{ match.dateMatch ? match.dateMatch|date('Y-m-d à H:i') : '-' }}</td>
+                        <td><span class="badge badge-green">{{ match.score|default('0-0') }}</span></td>
+                        <td><span class="badge badge-gray">{{ match.etat|default('TERMINE') }}</span></td>
+                        <td>
+                            <a class="btn btn-dark btn-small" href="{{ path('match_show', {'id': match.id}) }}">Voir</a>
+                            <a class="btn btn-primary btn-small" href="{{ path('match_edit', {'id': match.id}) }}">Modifier</a>
+                            <a class="btn btn-primary btn-small" href="{{ path('match_prediction', {'id': match.id}) }}">Prédiction</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6">Aucun match trouvé.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">☷</div>
+            <h2>Détails du match</h2>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">🎮</div>
+            <div>
+                <div class="detail-label">Equipe 1</div>
+                <div class="detail-value">Sélectionnez un match</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">🎮</div>
+            <div>
+                <div class="detail-label">Equipe 2</div>
+                <div class="detail-value">-</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">📅</div>
+            <div>
+                <div class="detail-label">Date</div>
+                <div class="detail-value">-</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">🏁</div>
+            <div>
+                <div class="detail-label">Score</div>
+                <div class="detail-value">-</div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

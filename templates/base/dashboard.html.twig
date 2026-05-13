@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard ArenaMind{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Tableau de bord</h1>
+        <p class="page-subtitle">Vue globale du module jeux & tournois</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">🏆</div>
+        <div>
+            <div class="stat-label">Total tournois</div>
+            <div class="stat-number">{{ nbTournois }}</div>
+            <div class="stat-desc">Tournois enregistrés</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">🎮</div>
+        <div>
+            <div class="stat-label">Matchs</div>
+            <div class="stat-number">{{ nbMatchs }}</div>
+            <div class="stat-desc">Matchs enregistrés</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div>
+            <div class="stat-label">Équipes</div>
+            <div class="stat-number">{{ nbTeams }}</div>
+            <div class="stat-desc">Équipes enregistrées</div>
+        </div>
+    </div>
+</div>
+
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">🎮</div>
+            <div>
+                <h2>Prochains matchs</h2>
+                <p class="page-subtitle">Matchs planifiés</p>
+            </div>
+        </div>
+
+        {% for match in prochainsMatchs %}
+            <div class="detail-card">
+                <div class="detail-icon">🎮</div>
+                <div>
+                    <div class="detail-label">
+                        {{ match.displayEquipe1 }} VS {{ match.displayEquipe2 }}
+                    </div>
+                    <div class="detail-value">
+                        {{ match.dateMatch }} {{ match.heureMatch }}
+                        — {{ match.score }}
+                        — {{ match.etatAuto }}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p>Aucun match.</p>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">🏆</div>
+            <div>
+                <h2>Prochains tournois</h2>
+                <p class="page-subtitle">Compétitions à venir</p>
+            </div>
+        </div>
+
+        {% for tournoi in prochainsTournois %}
+            <div class="detail-card">
+                <div class="detail-icon">🏆</div>
+                <div>
+                    <div class="detail-label">{{ tournoi.nom }}</div>
+                    <div class="detail-value">
+                        {{ tournoi.dateDebut }}
+                        —
+                        {{ tournoi.prixFinal|number_format(2, '.', ' ') }} €
+                        —
+                        {{ tournoi.currentParticipants }}/{{ tournoi.maxParticipants }}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p>Aucun tournoi.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

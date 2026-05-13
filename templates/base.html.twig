@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ArenaMind{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div>
+            <h1 class="logo">ArenaMind</h1>
+            <p class="side-subtitle">ESPORT CONTROL HUB</p>
+
+            <nav class="side-nav">
+                <a href="#" class="side-link">🏠 Home</a>
+                <a href="{{ path('app_dashboard') }}" class="side-link">⌂ Dashboard</a>
+                <a href="{{ path('match_index') }}" class="side-link">🎮 Matchs</a>
+                <a href="{{ path('tournoi_index') }}" class="side-link">🏆 Tournois</a>
+                <a href="{{ path('inscription_index') }}" class="side-link">☷ Inscriptions</a>
+            </nav>
+        </div>
+
+        <div class="version">v1.0 ArenaMind</div>
+    </aside>
+
+    <main class="main-content">
+        {% block body %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

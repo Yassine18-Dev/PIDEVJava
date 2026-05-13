@@ -1,0 +1,1 @@
+{% extends 'base.html.twig' %}{% block body %}<h1>{{ team.id ? 'Modifier' : 'Ajouter' }} team</h1><div class='card'>{{ form_start(form) }}{{ form_widget(form) }}<button class='btn'>Enregistrer</button>{{ form_end(form) }}</div>{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Tournois{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Gestion des Tournois</h1>
+        <p class="page-subtitle">Créer, modifier et supprimer les tournois</p>
+    </div>
+
+    <div class="actions-bar">
+        <input class="search-input" placeholder="🔍 Rechercher par nom...">
+        <a class="btn btn-dark" href="#">Rechercher</a>
+        <a class="btn btn-primary" href="{{ path('tournoi_new') }}">+ Ajouter</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">🏆</div>
+        <div>
+            <div class="stat-label">Total tournois</div>
+            <div class="stat-number">{{ tournois|length }}</div>
+            <div class="stat-desc">Tournois enregistrés</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div>
+            <div class="stat-label">Actifs</div>
+            <div class="stat-number">
+                {{ tournois|filter(t => t.statut is defined and t.statut == 'EN_COURS')|length }}
+            </div>
+            <div class="stat-desc">Tournois en cours</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">✓</div>
+        <div>
+            <div class="stat-label">Terminés</div>
+            <div class="stat-number">
+                {{ tournois|filter(t => t.statut is defined and t.statut == 'TERMINE')|length }}
+            </div>
+            <div class="stat-desc">Tournois terminés</div>
+        </div>
+    </div>
+</div>
+
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">☷</div>
+            <div>
+                <h2>Liste des tournois</h2>
+                <p class="page-subtitle">Survolez une ligne pour modifier ou supprimer</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nom du tournoi</th>
+                    <th>Lieu</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th>Prix / Statut</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr>
+                    <td colspan="6">
+                        <span class="row-icon">+</span>
+                        <a href="{{ path('tournoi_new') }}" class="btn btn-primary btn-small">Ajouter un tournoi</a>
+                    </td>
+                </tr>
+
+                {% for tournoi in tournois %}
+                    <tr>
+                        <td><span class="row-icon">🏆</span>{{ tournoi.nom }}</td>
+                        <td>{{ tournoi.lieu }}</td>
+                        <td>{{ tournoi.dateDebut ? tournoi.dateDebut|date('Y-m-d') : '-' }}</td>
+                        <td>{{ tournoi.dateFin ? tournoi.dateFin|date('Y-m-d') : '-' }}</td>
+                        <td>
+                            {% if tournoi.statut == 'EN_COURS' %}
+                                <span class="badge badge-green">● En cours</span>
+                            {% elseif tournoi.statut == 'TERMINE' %}
+                                <span class="badge badge-gray">● Terminé</span>
+                            {% else %}
+                                <span class="badge badge-gray">● {{ tournoi.statut|default('N/A') }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="btn btn-dark btn-small" href="{{ path('tournoi_show', {'id': tournoi.id}) }}">Voir</a>
+                            <a class="btn btn-primary btn-small" href="{{ path('tournoi_edit', {'id': tournoi.id}) }}">Modifier</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6">Aucun tournoi trouvé.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <div class="panel-icon">☷</div>
+            <h2>Détails du tournoi</h2>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">📄</div>
+            <div>
+                <div class="detail-label">Nom</div>
+                <div class="detail-value">Sélectionnez un tournoi</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">📍</div>
+            <div>
+                <div class="detail-label">Lieu</div>
+                <div class="detail-value">-</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">📅</div>
+            <div>
+                <div class="detail-label">Date début</div>
+                <div class="detail-value">-</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-icon">💳</div>
+            <div>
+                <div class="detail-label">Prix / Participants</div>
+                <div class="detail-value">-</div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
