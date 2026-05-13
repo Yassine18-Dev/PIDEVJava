@@ -7,10 +7,12 @@
 
 <ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" 
            fx:controller="controllers.ProductFormController" 
-           fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+           fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+           styleClass="root-dashboard"
+           stylesheets="@arenaMind-dashboard.CSS,@styles.css">
     
     <VBox spacing="20" alignment="CENTER" styleClass="main-container"
-          prefWidth="800" prefHeight="700" style="-fx-background-color: #0F172A;" stylesheets="@styles.css">
+          prefWidth="800" prefHeight="700" style="-fx-background-color: #0F172A;">
 
     <!-- Header -->
     <Label fx:id="formTitleLabel" text="Add New Product" 

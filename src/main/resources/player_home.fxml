@@ -71,6 +71,7 @@
 
                     <HBox spacing="10">
                         <Button text="👤 Profile"
+                                onAction="#goToPlayerProfile"
                                 style="-fx-background-color: #111827;
                                        -fx-text-fill: white;
                                        -fx-font-weight: bold;
@@ -158,15 +159,24 @@
             <HBox alignment="CENTER" spacing="16"
                   style="-fx-background-color: #0b1020;
                          -fx-padding: 16;">
-                <Button text="🎮 Games" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
-                <Button text="🏆 Tournaments" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🎮 Games" 
+                        onAction="#goToGames"
+                        style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🏆 Tournaments" 
+                        onAction="#goToTournaments"
+                        style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
                 <Button text="🧩 Teams"
                         onAction="#openTeams"
                         style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
-                <Button text="📰 News" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
-                <Button text="🛒 Shop" onAction="#goToShop"
+                <Button text="📰 News" 
+                        onAction="#goToNews"
                         style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
-                <Button text="💬 Support" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🛒 Shop" 
+                        onAction="#goToShop"
+                        style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="💬 Support" 
+                        onAction="#goToSupport"
+                        style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
             </HBox>
 
             <Label text="🎮 Featured Games"

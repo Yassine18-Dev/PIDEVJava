@@ -20,7 +20,7 @@ public class UserService implements IUserService {
 
     @Override
     public void ajouter(User user) throws SQLException {
-        String req = "INSERT INTO user(email, roles, password, username, role_type, status, bio, favorite_game, created_at) " +
+        String req = "INSERT INTO users(email, roles, password, username, role_type, status, bio, favorite_game, created_at) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
@@ -45,7 +45,7 @@ public class UserService implements IUserService {
 
     @Override
     public void modifier(User user) throws SQLException {
-        String req = "UPDATE user SET email=?, roles=?, password=?, username=?, role_type=?, status=?, bio=?, favorite_game=? WHERE id=?";
+        String req = "UPDATE users SET email=?, roles=?, password=?, username=?, role_type=?, status=?, bio=?, favorite_game=? WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, user.getEmail());
@@ -69,7 +69,7 @@ public class UserService implements IUserService {
 
     @Override
     public void supprimer(int id) throws SQLException {
-        String req = "DELETE FROM user WHERE id=?";
+        String req = "DELETE FROM users WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setInt(1, id);
@@ -80,7 +80,7 @@ public class UserService implements IUserService {
     @Override
     public List<User> afficher() throws SQLException {
         List<User> users = new ArrayList<>();
-        String req = "SELECT id, email, password, username, role_type, status, bio, favorite_game, created_at FROM user";
+        String req = "SELECT id, email, password, username, role_type, status, bio, favorite_game, created_at FROM users";
 
         try (Statement st = cnx.createStatement();
              ResultSet rs = st.executeQuery(req)) {
@@ -119,7 +119,7 @@ public class UserService implements IUserService {
 
     @Override
     public boolean emailExiste(String email) throws SQLException {
-        String req = "SELECT id FROM user WHERE email=?";
+        String req = "SELECT id FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -132,7 +132,7 @@ public class UserService implements IUserService {
 
     @Override
     public boolean usernameExiste(String username) throws SQLException {
-        String req = "SELECT id FROM user WHERE username=?";
+        String req = "SELECT id FROM users WHERE username=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, username);
@@ -149,7 +149,7 @@ public class UserService implements IUserService {
     }
 
     public User loginUser(String email, String password) throws SQLException {
-        String req = "SELECT * FROM user WHERE email=?";
+        String req = "SELECT * FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -179,7 +179,7 @@ public class UserService implements IUserService {
     }
 
     public User getUserByEmail(String email) throws SQLException {
-        String req = "SELECT * FROM user WHERE email=?";
+        String req = "SELECT * FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -195,7 +195,7 @@ public class UserService implements IUserService {
     }
 
     public String getRoleByEmail(String email) throws SQLException {
-        String req = "SELECT role_type FROM user WHERE email=?";
+        String req = "SELECT role_type FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -211,7 +211,7 @@ public class UserService implements IUserService {
     }
 
     public void saveResetCode(String email, String code) throws SQLException {
-        String req = "UPDATE user SET reset_code=?, reset_code_expire=DATE_ADD(NOW(), INTERVAL 10 MINUTE) WHERE email=?";
+        String req = "UPDATE users SET reset_code=?, reset_code_expire=DATE_ADD(NOW(), INTERVAL 10 MINUTE) WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, code);
@@ -221,7 +221,7 @@ public class UserService implements IUserService {
     }
 
     public boolean verifyResetCode(String email, String code) throws SQLException {
-        String req = "SELECT id FROM user WHERE email=? AND reset_code=? AND reset_code_expire > NOW()";
+        String req = "SELECT id FROM users WHERE email=? AND reset_code=? AND reset_code_expire > NOW()";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -234,7 +234,7 @@ public class UserService implements IUserService {
     }
 
     public void updatePasswordByEmail(String email, String newPassword) throws SQLException {
-        String req = "UPDATE user SET password=?, reset_code=NULL, reset_code_expire=NULL WHERE email=?";
+        String req = "UPDATE users SET password=?, reset_code=NULL, reset_code_expire=NULL WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, hashIfNeeded(newPassword));
@@ -248,7 +248,7 @@ public class UserService implements IUserService {
     // =========================================================
 
     public void banUser(int userId) throws SQLException {
-        String req = "UPDATE user SET status='BANNED', blocked=TRUE WHERE id=?";
+        String req = "UPDATE users SET status='BANNED', blocked=TRUE WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setInt(1, userId);
@@ -257,7 +257,7 @@ public class UserService implements IUserService {
     }
 
     public void suspendUser(int userId) throws SQLException {
-        String req = "UPDATE user SET status='SUSPENDED', blocked=TRUE WHERE id=?";
+        String req = "UPDATE users SET status='SUSPENDED', blocked=TRUE WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setInt(1, userId);
@@ -266,7 +266,7 @@ public class UserService implements IUserService {
     }
 
     public void activateUserAccount(int userId) throws SQLException {
-        String req = "UPDATE user SET status='ACTIVE', blocked=FALSE, failed_attempts=0, lock_level=0, locked_until=NULL WHERE id=?";
+        String req = "UPDATE users SET status='ACTIVE', blocked=FALSE, failed_attempts=0, lock_level=0, locked_until=NULL WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setInt(1, userId);
@@ -275,7 +275,7 @@ public class UserService implements IUserService {
     }
 
     public void updateUserBanStatus(int userId, String status, boolean blocked) throws SQLException {
-        String req = "UPDATE user SET status=?, blocked=? WHERE id=?";
+        String req = "UPDATE users SET status=?, blocked=? WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, status);
@@ -286,7 +286,7 @@ public class UserService implements IUserService {
     }
 
     public boolean isUserBlocked(int userId) throws SQLException {
-        String req = "SELECT blocked FROM user WHERE id=?";
+        String req = "SELECT blocked FROM users WHERE id=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setInt(1, userId);

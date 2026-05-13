@@ -8,6 +8,7 @@ import javafx.scene.layout.VBox;
 import entities.*;
 import services.ProductService;
 import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 
 /**
@@ -54,7 +55,7 @@ public class MainController {
      */
     @FXML
     public void showDashboard() {
-        loadView("/gui/DashboardView.fxml", "Dashboard loaded");
+        loadView("/DashboardView.fxml", "Dashboard loaded");
         updateDashboard();
     }
 
@@ -63,7 +64,7 @@ public class MainController {
      */
     @FXML
     public void showSkins() {
-        loadView("/gui/SkinsView.fxml", "Skins view loaded");
+        loadView("/SkinsView.fxml", "Skins view loaded");
     }
 
     /**
@@ -71,7 +72,7 @@ public class MainController {
      */
     @FXML
     public void showMerch() {
-        loadView("/gui/MerchView.fxml", "Merch view loaded");
+        loadView("/MerchView.fxml", "Merch view loaded");
     }
 
     /**
@@ -79,7 +80,7 @@ public class MainController {
      */
     @FXML
     public void showAddProduct() {
-        loadView("/gui/ProductForm.fxml", "Add product form loaded");
+        loadView("/ProductForm.fxml", "Add product form loaded");
     }
 
     /**
@@ -87,7 +88,7 @@ public class MainController {
      */
     @FXML
     public void showAllProducts() {
-        loadView("/gui/AllProductsView.fxml", "All products view loaded");
+        loadView("/AllProductsView.fxml", "All products view loaded");
     }
 
     /**
@@ -95,7 +96,7 @@ public class MainController {
      */
     @FXML
     public void showProductManagement() {
-        loadView("/gui/ProductManagementView.fxml", "Product management view loaded");
+        loadView("/ProductManagementView.fxml", "Product management view loaded");
     }
 
     /**
@@ -121,7 +122,14 @@ public class MainController {
      */
     public void loadView(String fxmlPath, String statusMessage) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            String normalized = normalizeShopFxmlPath(fxmlPath);
+            URL url = resolveFxmlUrl(normalized);
+            if (url == null) {
+                System.err.println("Error loading view " + fxmlPath + ": resource not found (classpath)");
+                updateStatus("Error loading view");
+                return;
+            }
+            FXMLLoader loader = new FXMLLoader(url);
             javafx.scene.Parent view = loader.load();
 
             contentArea.getChildren().clear();
@@ -137,8 +145,39 @@ public class MainController {
 
         } catch (IOException e) {
             System.err.println("Error loading view " + fxmlPath + ": " + e.getMessage());
+            e.printStackTrace();
             updateStatus("Error loading view");
         }
+    }
+
+    /** Corrige les anciens noms de fichier FXML codes promo. */
+    private static String normalizeShopFxmlPath(String fxmlPath) {
+        if (fxmlPath == null) {
+            return null;
+        }
+        String p = fxmlPath.trim();
+        String lower = p.toLowerCase().replace('\\', '/');
+        if ("/promocode.view.fxml".equalsIgnoreCase(p)
+                || "/promocodeview.fxml".equalsIgnoreCase(p)
+                || "/promocodesview.fxml".equalsIgnoreCase(p)
+                || lower.endsWith("/promocode.view.fxml")
+                || lower.endsWith("/promocodeview.fxml")) {
+            return "/PromoCodesView.fxml";
+        }
+        return p;
+    }
+
+    private URL resolveFxmlUrl(String fxmlPath) {
+        if (fxmlPath == null || fxmlPath.isEmpty()) {
+            return null;
+        }
+        String path = fxmlPath.startsWith("/") ? fxmlPath.substring(1) : fxmlPath;
+        ClassLoader cl = MainController.class.getClassLoader();
+        URL url = cl != null ? cl.getResource(path) : null;
+        if (url == null) {
+            url = MainController.class.getResource(fxmlPath.startsWith("/") ? fxmlPath : "/" + path);
+        }
+        return url;
     }
 
     /**

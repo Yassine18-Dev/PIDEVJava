@@ -135,31 +135,110 @@ public class PlayerHomeController {
     @FXML
     public void goToShop() {
         try {
+            System.out.println("🔍 goToShop appelé - Nouvelle fenêtre");
+            
             // Vérifier si l'utilisateur est connecté
             User user = SessionManager.getUser();
+            System.out.println("🔍 User session: " + (user != null ? user.getUsername() : "null"));
 
             if (user == null) {
                 showError("Veuillez vous connecter pour accéder à la boutique");
                 return;
             }
 
-            // Charger la vue de la boutique (shop.fxml au lieu de MainLayout.fxml)
+            // Charger la vraie vue de la boutique (MainLayout.fxml)
+            System.out.println("🔍 Chargement de MainLayout.fxml (vrai shop)...");
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/MainLayout.fxml"));
+            System.out.println("🔍 Loader créé, resource: " + loader.getLocation());
+            
+            Parent root = loader.load();
+            System.out.println("🔍 FXML chargé avec succès");
+
+            // Créer une NOUVELLE fenêtre pour le shop
+            Stage shopStage = new Stage();
+            shopStage.setTitle("� Boutique - ArenaMind");
+            shopStage.setScene(new Scene(root, 1280, 800));
+            
+            // Configurer la fenêtre
+            shopStage.setResizable(true);
+            shopStage.centerOnScreen();
+            shopStage.show();
+
+            System.out.println("🔍 NOUVELLE fenêtre de boutique ouverte avec succès");
+
+        } catch (Exception e) {
+            System.err.println("🔍 ERREUR dans goToShop: " + e.getMessage());
+            e.printStackTrace();
+            showError("Erreur lors du chargement de la boutique : " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void goToGames() {
+        try {
+            User user = SessionManager.getUser();
+            if (user == null) {
+                showError("Veuillez vous connecter pour accéder aux jeux");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/jeux.fxml"));
             Parent root = loader.load();
 
-            // Obtenir la scène actuelle
             Stage stage = (Stage) lblCurrentUser.getScene().getWindow();
-
-            // Changer la scène
             stage.setScene(new Scene(root, 1280, 800));
-            stage.setTitle("Boutique - ArenaMind");
+            stage.setTitle("Jeux - ArenaMind");
             stage.show();
-
-            System.out.println("Navigation vers la boutique réussie");
 
         } catch (Exception e) {
             e.printStackTrace();
-            showError("Erreur lors du chargement de la boutique : " + e.getMessage());
+            showError("Erreur lors du chargement des jeux : " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void goToNews() {
+        try {
+            User user = SessionManager.getUser();
+            if (user == null) {
+                showError("Veuillez vous connecter pour accéder aux actualités");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/news.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = (Stage) lblCurrentUser.getScene().getWindow();
+            stage.setScene(new Scene(root, 1280, 800));
+            stage.setTitle("Actualités - ArenaMind");
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Erreur lors du chargement des actualités : " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void goToSupport() {
+        try {
+            User user = SessionManager.getUser();
+            if (user == null) {
+                showError("Veuillez vous connecter pour accéder au support");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/support.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = (Stage) lblCurrentUser.getScene().getWindow();
+            stage.setScene(new Scene(root, 1280, 800));
+            stage.setTitle("Support - ArenaMind");
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Erreur lors du chargement du support : " + e.getMessage());
         }
     }
 

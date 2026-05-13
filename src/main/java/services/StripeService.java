@@ -13,10 +13,11 @@ public class StripeService {
         String secretKey = System.getenv("STRIPE_SECRET_KEY");
 
         if (secretKey == null || secretKey.isBlank()) {
-            throw new IllegalStateException("Variable STRIPE_SECRET_KEY introuvable.");
+            System.err.println(">>> ATTENTION : Variable STRIPE_SECRET_KEY introuvable. Les paiements ne fonctionneront pas.");
+            Stripe.apiKey = "sk_test_placeholder"; // Clé bidon pour éviter les erreurs null
+        } else {
+            Stripe.apiKey = secretKey;
         }
-
-        Stripe.apiKey = secretKey;
     }
 
     public Session createSession(int tournoiId, int userId, BigDecimal prix) throws Exception {

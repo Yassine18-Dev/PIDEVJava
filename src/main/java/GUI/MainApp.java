@@ -12,19 +12,19 @@ public class MainApp extends Application {
     public void start(Stage stage) throws Exception {
 
         FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/MainLayout.fxml")
+                getClass().getResource("/login.fxml")
         );
-        
+
         // Debug: vérifier si la ressource est trouvée
-        URL resourceUrl = getClass().getResource("/MainLayout.fxml");
+        URL resourceUrl = getClass().getResource("/login.fxml");
         System.out.println("FXML Resource URL: " + resourceUrl);
-        
+
         if (resourceUrl == null) {
             System.err.println("FXML file not found! Trying alternative paths...");
             // Essayer d'autres chemins possibles
-            resourceUrl = getClass().getClassLoader().getResource("MainLayout.fxml");
+            resourceUrl = getClass().getClassLoader().getResource("login.fxml");
             System.out.println("Alternative FXML Resource URL: " + resourceUrl);
-            
+
             if (resourceUrl != null) {
                 loader.setLocation(resourceUrl);
             } else {
@@ -33,7 +33,7 @@ public class MainApp extends Application {
         }
         Scene scene = new Scene(loader.load());
 
-        stage.setTitle("Esports Shop");
+        stage.setTitle("Login - ArenaMind");
         stage.setScene(scene);
         stage.show();
 

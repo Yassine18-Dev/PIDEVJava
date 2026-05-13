@@ -347,7 +347,7 @@ public class SkinsController {
      */
     private void navigateToView(String fxmlPath) {
         try {
-            FXMLLoader mainLoader = new FXMLLoader(getClass().getResource("/gui/MainLayout.fxml"));
+            FXMLLoader mainLoader = new FXMLLoader(getClass().getResource("/MainLayout.fxml"));
             mainLoader.load();
             MainController mainController = mainLoader.getController();
 

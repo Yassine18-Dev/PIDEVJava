@@ -158,7 +158,7 @@ public class CarteController {
      */
     private void openPaymentForm(String publishableKey, String clientSecret, double amountEUR, double amountTND) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/PaymentFormView.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/PaymentFormView.fxml"));
             Parent root = loader.load();
 
             PaymentFormController paymentController = loader.getController();

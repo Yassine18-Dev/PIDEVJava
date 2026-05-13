@@ -10,10 +10,9 @@
 
 <VBox fx:controller="controllers.ProductManagementController"
       xmlns:fx="http://javafx.com/fxml"
-      spacing="20" styleClass="content-area"
+      spacing="20" styleClass="content-area root-dashboard"
       prefWidth="1200" prefHeight="800"
-      style="-fx-background-color: #0F172A;"
-      stylesheets="@../styles.css">
+      stylesheets="@arenaMind-dashboard.CSS,@styles.css">
 
     <!-- Header -->
     <HBox alignment="CENTER_LEFT" spacing="20" styleClass="form-header">

@@ -8,7 +8,8 @@
       fx:controller="controllers.PaymentFormController"
       prefWidth="800"
       prefHeight="600"
-      style="-fx-background-color: #f5f5f5;">
+      styleClass="root-dashboard"
+      stylesheets="@arenaMind-dashboard.CSS,@styles.css">
 
     <WebView fx:id="webView" prefWidth="800" prefHeight="600"/>
 

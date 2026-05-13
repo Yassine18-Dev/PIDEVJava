@@ -9,7 +9,43 @@ import java.util.List;
 import entities.User;
 public class PlayerService {
 
-    private final Connection cnx = Mydatabase.getInstance().getCnx();
+    private final Connection cnx;
+
+    public PlayerService() {
+        cnx = Mydatabase.getInstance().getCnx();
+        try (Statement st = cnx.createStatement()) {
+            st.executeQuery("SELECT user_id FROM player LIMIT 1");
+        } catch (SQLException e) {
+            try (Statement st = cnx.createStatement()) {
+                st.executeUpdate("ALTER TABLE player ADD COLUMN user_id INT UNIQUE NULL");
+                System.out.println("Colonne user_id ajoutée.");
+            } catch (SQLException ex) {
+                System.err.println("Erreur ajout colonne: " + ex.getMessage());
+            }
+        }
+    }
+
+    private void ajouterColonneSiManquante(String table, String colonne, String definition) throws SQLException {
+        if (!colonneExiste(table, colonne)) {
+            String sql = "ALTER TABLE " + table + " ADD COLUMN " + colonne + " " + definition;
+            try (Statement st = cnx.createStatement()) {
+                st.executeUpdate(sql);
+            }
+        }
+    }
+
+    private boolean colonneExiste(String table, String colonne) throws SQLException {
+        DatabaseMetaData metaData = cnx.getMetaData();
+        try (ResultSet rs = metaData.getColumns(null, null, table, colonne)) {
+            if (rs.next()) return true;
+        }
+        try (ResultSet rs = metaData.getColumns(null, null, table.toLowerCase(), colonne)) {
+            if (rs.next()) return true;
+        }
+        try (ResultSet rs = metaData.getColumns(null, null, table.toUpperCase(), colonne)) {
+            return rs.next();
+        }
+    }
 
     public Player getById(int id) throws SQLException {
         try (PreparedStatement ps = cnx.prepareStatement("SELECT * FROM player WHERE id=?")) {

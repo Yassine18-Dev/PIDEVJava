@@ -253,6 +253,7 @@ public class LoginController {
 
     private void openDashboard(User user) throws Exception {
         String role = user.getRoleType();
+        System.out.println("🔍 Rôle détecté: " + role + " pour l'utilisateur: " + user.getUsername());
 
         String fxmlPath;
         String title;
@@ -260,9 +261,11 @@ public class LoginController {
         if ("ADMIN".equalsIgnoreCase(role)) {
             fxmlPath = "/user.fxml";
             title = "Dashboard Admin";
+            System.out.println("🔍 Redirection vers dashboard ADMIN");
         } else {
             fxmlPath = "/player_home.fxml";
             title = "ArenaMind - Player Home";
+            System.out.println("🔍 Redirection vers player home");
         }
 
         Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));

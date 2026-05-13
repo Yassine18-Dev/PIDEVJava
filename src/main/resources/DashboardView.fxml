@@ -1,80 +1,204 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
 
-<VBox fx:controller="controllers.DashboardController"
-      xmlns:fx="http://javafx.com/fxml"
-      spacing="30" alignment="CENTER"
-      styleClass="content-area"
-      prefWidth="800" prefHeight="600"
-      style="-fx-background-color: #0F172A;"
-      stylesheets="@../styles.css">
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1"
+            xmlns="http://javafx.com/javafx/21"
+            fx:controller="controllers.DashboardController"
+            fitToWidth="true"
+            styleClass="root-dashboard"
+            stylesheets="@arenaMind-dashboard.CSS,@styles.css">
 
-    <!-- Header -->
-    <HBox alignment="CENTER_LEFT" spacing="20">
-        <Label text="Dashboard"
-               style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
-        <Region HBox.hgrow="ALWAYS"/>
-        <Button text="🛒 Cart" styleClass="button-primary" onAction="#showCarte"/>
-    </HBox>
+    <content>
+        <VBox spacing="18"
+              prefWidth="1050"
+              style="-fx-background-color: #111827; -fx-padding: 28;">
 
-    <!-- Stats Cards -->
-    <HBox spacing="40" alignment="CENTER">
+            <HBox spacing="22"
+                  style="-fx-background-color: #151b2e;
+                         -fx-background-radius: 22;
+                         -fx-border-color: #3b1d75;
+                         -fx-border-radius: 22;
+                         -fx-padding: 24;">
 
-        <!-- Total Products Card -->
-        <VBox styleClass="product-card" alignment="CENTER" spacing="15" prefWidth="250" prefHeight="150">
-            <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
-                <image>
-                    <Image url="@../images/products.png"/>
-                </image>
-            </ImageView>
-            <Label text="Total Products" style="-fx-font-size: 16px; -fx-text-fill: #9CA3AF;"/>
-            <Label fx:id="totalProductsLabel" text="0" styleClass="product-price"/>
-            <Button text="View All" styleClass="button-primary" onAction="#showAllProducts"/>
+                <VBox spacing="14" HBox.hgrow="ALWAYS">
+
+                    <Label text="🛒 ArenaMind Shop"
+                           style="-fx-text-fill: white;
+                                  -fx-background-color: #0f2747;
+                                  -fx-background-radius: 20;
+                                  -fx-padding: 7 14;
+                                  -fx-font-weight: bold;"/>
+
+                    <Label text="Shop. Gear. Win."
+                           style="-fx-text-fill: #8b5cf6;
+                                  -fx-font-size: 32px;
+                                  -fx-font-weight: bold;"/>
+
+                    <Label text="Browse our exclusive collection of gaming skins, merchandise, and accessories. Level up your style with premium gear."
+                           wrapText="true"
+                           style="-fx-text-fill: #dbeafe;
+                                  -fx-font-size: 14px;"/>
+
+                    <HBox spacing="10">
+                        <Button text="🛒 Shop"
+                                onAction="#showAllProducts"
+                                style="-fx-background-color: linear-gradient(to right,#7c3aed,#06b6d4);
+                   -fx-text-fill: white;
+                   -fx-font-weight: bold;
+                   -fx-background-radius: 12;
+                   -fx-padding: 10 18;"/>
+
+                        <Button text="🎮 Explore games"
+                                onAction="#openGamesModule"
+                                style="-fx-background-color: #25143d;
+                                       -fx-text-fill: white;
+                                       -fx-font-weight: bold;
+                                       -fx-background-radius: 12;
+                                       -fx-border-color: #6d28d9;
+                                       -fx-border-radius: 12;
+                                       -fx-padding: 10 18;"/>
+                    </HBox>
+
+                    <HBox spacing="10">
+                        <Button text="👤 Profile"
+                                onAction="#openPlayerProfileModule"
+                                style="-fx-background-color: #111827;
+                                       -fx-text-fill: white;
+                                       -fx-font-weight: bold;
+                                       -fx-border-color: #334155;
+                                       -fx-border-radius: 12;
+                                       -fx-background-radius: 12;"/>
+
+                        <Button text="🚪 Back to Home"
+                                onAction="#goBackHome"
+                                style="-fx-background-color: #2b1111;
+                                       -fx-text-fill: white;
+                                       -fx-font-weight: bold;
+                                       -fx-border-color: #ef4444;
+                                       -fx-border-radius: 12;
+                                       -fx-background-radius: 12;"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="12" prefWidth="330"
+                      style="-fx-background-color: rgba(15,23,42,0.75);
+                             -fx-background-radius: 18;
+                             -fx-padding: 22;
+                             -fx-border-color: #334155;
+                             -fx-border-radius: 18;">
+
+                    <Label text="🛒 Shop Stats"
+                           style="-fx-text-fill: #22c55e;
+                                  -fx-font-size: 20px;
+                                  -fx-font-weight: bold;"/>
+
+                    <Label text="Secure shopping + fast delivery + 24/7 support"
+                           wrapText="true"
+                           style="-fx-text-fill: #e5e7eb;"/>
+
+                    <Button text="🛒 View Cart"
+                            onAction="#showCarte"
+                            style="-fx-background-color: #3b1d75;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 10;"/>
+
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER" spacing="16"
+                  style="-fx-background-color: #0b1020;
+                         -fx-padding: 16;">
+                <Button text="🏠 Home" 
+                        onAction="#goBackHome"
+                        style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🎮 Games" onAction="#openGamesModule" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🏆 Tournaments" onAction="#openTournamentsModule" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="🧩 Teams" onAction="#openTeamsModule" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="📰 News" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+                <Button text="💬 Support" style="-fx-background-color:#25143d; -fx-text-fill:white; -fx-font-weight:bold; -fx-background-radius:20;"/>
+            </HBox>
+
+            <Label text="🛒 Featured Products"
+                   style="-fx-text-fill: white;
+                          -fx-font-size: 24px;
+                          -fx-font-weight: bold;"/>
+
+            <Label text="Premium gaming gear and accessories"
+                   style="-fx-text-fill: #93c5fd;"/>
+
+            <!-- Stats Cards -->
+            <HBox spacing="40" alignment="CENTER">
+
+                <!-- Total Products Card -->
+                <VBox alignment="CENTER" spacing="15" prefWidth="250" prefHeight="150"
+                      style="-fx-background-color: #15193a;
+                             -fx-background-radius: 18;
+                             -fx-border-color: #1e3a8a;
+                             -fx-border-radius: 18;
+                             -fx-padding: 18;">
+                    <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/products.png"/>
+                        </image>
+                    </ImageView>
+                    <Label text="Total Products" style="-fx-font-size: 16px; -fx-text-fill: #9CA3AF;"/>
+                    <Label fx:id="totalProductsLabel" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #a855f7;"/>
+                    <Button text="View All" onAction="#showAllProducts"
+                            style="-fx-background-color: #3b1d75;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 10;"/>
+                </VBox>
+
+                <!-- Skins Card -->
+                <VBox alignment="CENTER" spacing="15" prefWidth="250" prefHeight="150"
+                      style="-fx-background-color: #15193a;
+                             -fx-background-radius: 18;
+                             -fx-border-color: #1e3a8a;
+                             -fx-border-radius: 18;
+                             -fx-padding: 18;">
+                    <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/skins.png"/>
+                        </image>
+                    </ImageView>
+                    <Label text="Skins" style="-fx-font-size: 16px; -fx-text-fill: #9CA3AF;"/>
+                    <Label fx:id="totalSkinsLabel" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #a855f7;"/>
+                    <Button text="View Skins" onAction="#showSkins"
+                            style="-fx-background-color: #3b1d75;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 10;"/>
+                </VBox>
+
+                <!-- Merch Card -->
+                <VBox alignment="CENTER" spacing="15" prefWidth="250" prefHeight="150"
+                      style="-fx-background-color: #15193a;
+                             -fx-background-radius: 18;
+                             -fx-border-color: #1e3a8a;
+                             -fx-border-radius: 18;
+                             -fx-padding: 18;">
+                    <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/merch.png"/>
+                        </image>
+                    </ImageView>
+                    <Label text="Merchandise" style="-fx-font-size: 16px; -fx-text-fill: #9CA3AF;"/>
+                    <Label fx:id="totalMerchLabel" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #a855f7;"/>
+                    <Button text="View Merch" onAction="#showMerch"
+                            style="-fx-background-color: #3b1d75;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-background-radius: 10;"/>
+                </VBox>
+
+            </HBox>
+
         </VBox>
-
-        <!-- Skins Card -->
-        <VBox styleClass="product-card" alignment="CENTER" spacing="15" prefWidth="250" prefHeight="150">
-            <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
-                <image>
-                    <Image url="@../images/skins.png"/>
-                </image>
-            </ImageView>
-            <Label text="Skins" style="-fx-font-size: 16px; -fx-text-fill: #999999;"/>
-            <Label fx:id="totalSkinsLabel" text="0" styleClass="product-price"/>
-            <Button text="View Skins" styleClass="button-primary" onAction="#showSkins"/>
-        </VBox>
-
-        <!-- Merch Card -->
-        <VBox styleClass="product-card" alignment="CENTER" spacing="15" prefWidth="250" prefHeight="150">
-            <ImageView fitWidth="60" fitHeight="60" preserveRatio="true">
-                <image>
-                    <Image url="@../images/merch.png"/>
-                </image>
-            </ImageView>
-            <Label text="Merch" style="-fx-font-size: 16px; -fx-text-fill: #9CA3AF;"/>
-            <Label fx:id="totalMerchLabel" text="0" styleClass="product-price"/>
-            <Button text="View Merch" styleClass="button-primary" onAction="#showMerch"/>
-        </VBox>
-    </HBox>
-
-    <!-- Recent Products -->
-    <VBox spacing="20" prefWidth="800">
-        <Label text="Recent Products"
-               style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
-
-        <ScrollPane prefHeight="200" fitToWidth="true">
-            <FlowPane fx:id="recentProductsPane" hgap="20" vgap="20" prefWidth="780"/>
-        </ScrollPane>
-    </VBox>
-
-    <!-- Quick Actions -->
-    <HBox spacing="20" alignment="CENTER">
-        <Button text="Add New Product" styleClass="button-success" prefWidth="200" onAction="#showAddProduct"/>
-        <Button text="View All Products" styleClass="button-secondary" prefWidth="200" onAction="#showAllProducts"/>
-        <Button text="Refresh Dashboard" styleClass="button-secondary" prefWidth="200" onAction="#refreshDashboard"/>
-    </HBox>
-
-</VBox>
+    </content>
+</ScrollPane>

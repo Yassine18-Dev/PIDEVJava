@@ -14,7 +14,7 @@ public class SecurityService {
     }
 
     public boolean isBlocked(String email) throws SQLException {
-        String req = "SELECT blocked FROM user WHERE email=?";
+        String req = "SELECT blocked FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -26,7 +26,7 @@ public class SecurityService {
     }
 
     public boolean isLocked(String email) throws SQLException {
-        String req = "SELECT locked_until FROM user WHERE email=?";
+        String req = "SELECT locked_until FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -45,7 +45,7 @@ public class SecurityService {
     }
 
     public String getLockedUntil(String email) throws SQLException {
-        String req = "SELECT locked_until FROM user WHERE email=?";
+        String req = "SELECT locked_until FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -65,7 +65,7 @@ public class SecurityService {
     }
 
     public void reset(String email) throws SQLException {
-        String req = "UPDATE user SET failed_attempts=0, locked_until=NULL WHERE email=?";
+        String req = "UPDATE users SET failed_attempts=0, locked_until=NULL WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -74,7 +74,7 @@ public class SecurityService {
     }
 
     public int fail(String email) throws SQLException {
-        String req = "SELECT failed_attempts, lock_level FROM user WHERE email=?";
+        String req = "SELECT failed_attempts, lock_level FROM users WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);
@@ -107,7 +107,7 @@ public class SecurityService {
     }
 
     private void updateAttempts(String email, int attempts) throws SQLException {
-        String req = "UPDATE user SET failed_attempts=? WHERE email=?";
+        String req = "UPDATE users SET failed_attempts=? WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setInt(1, attempts);
@@ -117,7 +117,7 @@ public class SecurityService {
     }
 
     private void lock(String email, int minutes, int nextLevel) throws SQLException {
-        String req = "UPDATE user SET failed_attempts=0, lock_level=?, locked_until=? WHERE email=?";
+        String req = "UPDATE users SET failed_attempts=0, lock_level=?, locked_until=? WHERE email=?";
 
         Timestamp lockedUntil = Timestamp.valueOf(LocalDateTime.now().plusMinutes(minutes));
 
@@ -130,7 +130,7 @@ public class SecurityService {
     }
 
     private void block(String email) throws SQLException {
-        String req = "UPDATE user SET failed_attempts=0, blocked=TRUE WHERE email=?";
+        String req = "UPDATE users SET failed_attempts=0, blocked=TRUE WHERE email=?";
 
         try (PreparedStatement ps = cnx.prepareStatement(req)) {
             ps.setString(1, email);

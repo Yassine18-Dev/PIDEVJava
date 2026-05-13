@@ -76,7 +76,7 @@ public class NavigationController {
      */
     public static void showProductEdit(Product product) {
         if (mainController != null) {
-            mainController.loadView("/gui/ProductEditView.fxml", "Edit product: " + product.getName());
+            mainController.loadView("/ProductEditView.fxml", "Edit product: " + product.getName());
 
             // Stocker le produit pour le récupérer plus tard
             ProductEditController.setEditingProduct(product);
@@ -89,7 +89,7 @@ public class NavigationController {
      */
     public static void showProductManagement() {
         if (mainController != null) {
-            mainController.loadView("/gui/ProductManagementView.fxml", "Product management view loaded");
+            mainController.loadView("/ProductManagementView.fxml", "Product management view loaded");
         }
     }
 
@@ -98,7 +98,7 @@ public class NavigationController {
      */
     public static void showCarte() {
         if (mainController != null) {
-            mainController.loadView("/gui/CarteView.fxml", "Shopping cart view loaded");
+            mainController.loadView("/CarteView.fxml", "Shopping cart view loaded");
         }
     }
 
@@ -107,7 +107,7 @@ public class NavigationController {
      */
     public static void showPromoCodes() {
         if (mainController != null) {
-            mainController.loadView("/gui/PromoCodesView.fxml", "Promo codes management view loaded");
+            mainController.loadView("/PromoCodesView.fxml", "Promo codes management view loaded");
         }
     }
 }

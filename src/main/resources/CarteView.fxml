@@ -6,10 +6,9 @@
 
 <VBox fx:controller="controllers.CarteController"
       xmlns:fx="http://javafx.com/fxml"
-      spacing="15" styleClass="content-area"
+      spacing="15" styleClass="content-area root-dashboard"
       prefWidth="900" prefHeight="800"
-      style="-fx-background-color: #0F172A;"
-      stylesheets="@../styles.css">
+      stylesheets="@arenaMind-dashboard.CSS,@styles.css">
 
     <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
         <VBox spacing="15" prefWidth="860">
